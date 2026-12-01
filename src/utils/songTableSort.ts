@@ -2,6 +2,7 @@ import type { SongItem } from '../data/higedanData';
 import { pitchNumber, songEvidence } from '../data/fullCatalogSongs';
 import { songReadings } from '../data/songReadings';
 import { isTempoUnderReview } from '../data/tempoReviewStatus';
+import { compareGuideOrder } from './songCatalog';
 
 export const SONG_TABLE_SORT_KEYS = ['title', 'low', 'chest', 'falsetto', 'album', 'duration', 'bpm', 'release', 'cd'] as const;
 export type SongTableSortKey = typeof SONG_TABLE_SORT_KEYS[number];
@@ -34,12 +35,12 @@ export function sortSongTable(songs: SongItem[], sort: SongTableSort | null): So
     .sort((a, b) => {
       // 未掲載・調査中の値は、どちらの方向でも末尾に置く。
       if (a.value === null || b.value === null) {
-        return Number(a.value === null) - Number(b.value === null) || a.song.guideOrder - b.song.guideOrder;
+        return Number(a.value === null) - Number(b.value === null) || compareGuideOrder(a.song, b.song);
       }
       const compared = typeof a.value === 'number' && typeof b.value === 'number'
         ? a.value - b.value
         : String(a.value).localeCompare(String(b.value), 'ja', { numeric: true });
-      return compared * direction || a.song.guideOrder - b.song.guideOrder;
+      return compared * direction || compareGuideOrder(a.song, b.song);
     })
     .map((entry) => entry.song);
 }

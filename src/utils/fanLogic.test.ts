@@ -551,3 +551,24 @@ test('formats shifted MIDI pitches and evaluates karaoke key-shift voice range',
   assert.equal(evergreenSearch[0]?.id, 'evergreen');
   assert.equal(getSongwriterCredit({ id: 'evergreen', title: 'エバーグリーン' }), '作詞・作曲：藤原聡');
 });
+
+test('places featured new songs before existing guide order entries', () => {
+  const defaultGuideSorted = filterAndSortDiscography(HIGEDAN_SONGS, {
+    era: 'all',
+    sound: 'all',
+    searchQuery: '',
+    sortBy: 'guide_order',
+  });
+  assert.deepEqual(
+    defaultGuideSorted.slice(0, 3).map((song) => song.id),
+    ['evergreen', 'pretender', 'subtitle'],
+  );
+
+  const evergreenRomanSearch = filterAndSortDiscography(HIGEDAN_SONGS, {
+    era: 'all',
+    sound: 'all',
+    searchQuery: 'Evergreen',
+    sortBy: 'guide_order',
+  });
+  assert.equal(evergreenRomanSearch[0]?.id, 'evergreen');
+});

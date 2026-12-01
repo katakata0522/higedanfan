@@ -12,7 +12,7 @@ import { REFERENCE_ARTICLES } from '../src/data/referenceArticles';
 import { SACRED_SPOTS, TOUR_ARCHIVES } from '../src/data/higedanData';
 import { isTempoUnderReview } from '../src/data/tempoReviewStatus';
 import { formatDuration, formatSongBpm } from '../src/utils/format';
-import { formatAlbumDisplayName } from '../src/utils/songCatalog';
+import { compareGuideOrder, formatAlbumDisplayName } from '../src/utils/songCatalog';
 import { CSP_MARKER, escapeHtml, INITIAL_PAINT_STYLE, serializeJsonLd } from './siteHtml';
 
 interface SongFactRow {
@@ -38,7 +38,7 @@ function buildCornerBody(
   let detailHtml = '';
   if (corner.id === 'discography' || corner.id === 'vocal_range') {
     const items = [...catalogEntries]
-      .sort((a, b) => a.guideOrder - b.guideOrder)
+      .sort(compareGuideOrder)
       .map((entry) => {
         const fact = evidence[entry.id];
         if (!fact) return '';

@@ -105,3 +105,31 @@ export function getSongwriterCredit(song: SongIdentity): string {
 export function formatAlbumDisplayName(album: string): string {
   return album.replace(/\s-\sSingle$/, '（配信シングル）');
 }
+
+/**
+ * 新曲（新しい順に先頭から追加）をガイド順の先頭に配置するための曲ID一覧。
+ */
+export const FEATURED_NEW_SONG_IDS: readonly string[] = [
+  'evergreen',
+];
+
+const featuredNewSongOrder = new Map(
+  FEATURED_NEW_SONG_IDS.map((id, index) => [id, index]),
+);
+
+/**
+ * ガイド順の比較関数。FEATURED_NEW_SONG_IDS に含まれる新曲を先頭に置き、その後ろに guideOrder 順を続ける。
+ */
+export function compareGuideOrder(
+  a: Pick<SongItem, 'id' | 'guideOrder'>,
+  b: Pick<SongItem, 'id' | 'guideOrder'>,
+): number {
+  const aNew = featuredNewSongOrder.get(a.id);
+  const bNew = featuredNewSongOrder.get(b.id);
+  if (aNew !== undefined || bNew !== undefined) {
+    if (aNew === undefined) return 1;
+    if (bNew === undefined) return -1;
+    return aNew - bNew;
+  }
+  return a.guideOrder - b.guideOrder;
+}

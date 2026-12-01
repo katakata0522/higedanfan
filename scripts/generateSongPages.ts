@@ -9,7 +9,7 @@ import { officialVideoDescription, officialVideos, relatedSongs } from '../src/s
 import { songAppleArtwork } from '../src/data/songAppleArtwork';
 import { songPreReleaseLinks, songStreamingLinks } from '../src/data/songStreamingLinks';
 import { tempoAlternatives } from '../src/data/tempoAlternatives';
-import { songwriterInfo } from '../src/utils/songCatalog';
+import { compareGuideOrder, songwriterInfo } from '../src/utils/songCatalog';
 import type { EditorialSongPageData } from '../src/songPages/EditorialSongPageData';
 import { generateFeaturePages } from './generateFeaturePages';
 import { CSP_MARKER, escapeHtml, INITIAL_PAINT_STYLE, serializeJsonLd } from './siteHtml';
@@ -251,7 +251,7 @@ for (const filename of filenames) {
 }
 
 const ids: string[] = [];
-for (const song of [...catalogEntries].sort((a, b) => a.guideOrder - b.guideOrder)) {
+for (const song of [...catalogEntries].sort(compareGuideOrder)) {
   const id = song.id;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
     throw new Error(`${id}: 楽曲IDの形式が不正です`);
