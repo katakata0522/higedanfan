@@ -265,7 +265,7 @@ export function SongGuideFilters({ values, onChange, resultCount, shownCount, an
             <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />条件リセット
           </button>
         ) : (
-          <span className="text-[11px] text-[#68625C]">並び順：代表曲 → アルバム順</span>
+          <span className="text-[11px] text-[#68625C]">並び順：新曲 → 代表曲 → アルバム順</span>
         )}
       </div>
     </search>
