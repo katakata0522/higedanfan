@@ -44,7 +44,7 @@ const SOUND_FILTERS: { id: SoundTag | 'all'; label: string }[] = [
 ];
 
 const SORT_OPTIONS: { id: DiscographySortOption; label: string }[] = [
-  { id: 'guide_order', label: '並び順：代表曲→アルバム順（ガイド順）' },
+  { id: 'guide_order', label: '並び順：新曲→代表曲→アルバム順（ガイド順）' },
   { id: 'album_track_order', label: '並び順：アルバム収録曲順（M1〜最終曲）' },
   { id: 'release_oldest', label: '並び順：配信日が古い順（2015年初期〜）' },
   { id: 'newest', label: '並び順：配信日が新しい順（最新曲〜）' },

@@ -5,6 +5,7 @@ import { recordSetlistShareImageGenerated } from '../utils/myNoteProfile';
 import { isPlainLeftClick, tabPath } from '../config/siteFeatures';
 import { songPagePath } from '../songPages/publishedSongPageIds';
 import { saveSongReturnTab } from '../utils/songReturnTab';
+import { compareGuideOrder } from '../utils/songCatalog';
 import {
   SAVED_SETLISTS_STORAGE_KEY,
   SavedSetlistsState,
@@ -183,7 +184,7 @@ export const SetlistBuilderSection: React.FC<SetlistBuilderSectionProps> = ({
     const matching = match
       ? songs.map(song => ({ song, rank: match(song) }))
         .filter((item): item is { song: SongItem; rank: number } => item.rank !== undefined)
-        .sort((a, b) => a.rank - b.rank || a.song.guideOrder - b.song.guideOrder)
+        .sort((a, b) => a.rank - b.rank || compareGuideOrder(a.song, b.song))
         .map(item => item.song)
       : songs;
     const groups = new Map<string, SongItem[]>();
@@ -241,7 +242,7 @@ export const SetlistBuilderSection: React.FC<SetlistBuilderSectionProps> = ({
     () =>
       songs
         .filter((s) => !setlistIdSet.has(s.id))
-        .sort((a, b) => a.guideOrder - b.guideOrder)
+        .sort(compareGuideOrder)
         .slice(0, 8),
     [songs, setlistIdSet],
   );
@@ -540,7 +541,7 @@ export const SetlistBuilderSection: React.FC<SetlistBuilderSectionProps> = ({
                   const firstHit = songs
                     .map((song) => ({ song, rank: match(song) }))
                     .filter((item): item is { song: SongItem; rank: number } => item.rank !== undefined && !setlistIdSet.has(item.song.id))
-                    .sort((a, b) => a.rank - b.rank || a.song.guideOrder - b.song.guideOrder)[0];
+                    .sort((a, b) => a.rank - b.rank || compareGuideOrder(a.song, b.song))[0];
                   if (firstHit) setSelectedSongToAdd(firstHit.song.id);
                 }
               }}
