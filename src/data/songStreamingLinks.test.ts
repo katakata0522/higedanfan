@@ -1,17 +1,25 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { catalogEntries } from './catalogEntries';
+import songEvidence from './songEvidence.json' with { type: 'json' };
 import { songAppleArtwork } from './songAppleArtwork';
-import { songStreamingLinks } from './songStreamingLinks';
+import { songPreReleaseLinks, songStreamingLinks } from './songStreamingLinks';
 
-test('all 90 catalog songs have verified Spotify and Amazon Music streaming links', () => {
+test('all released catalog songs have verified Spotify and Amazon Music links, and pre-release songs have pre-save links', () => {
   const catalogIds = catalogEntries.map((song) => song.id);
+  const releasedIds = catalogIds.filter((id) => !(songPreReleaseLinks[id] && !songEvidence[id as keyof typeof songEvidence].apple));
+  const preReleaseIds = catalogIds.filter((id) => Boolean(songPreReleaseLinks[id] && !songEvidence[id as keyof typeof songEvidence].apple));
   const linkIds = Object.keys(songStreamingLinks);
 
-  assert.equal(linkIds.length, catalogIds.length);
-  assert.deepEqual([...linkIds].sort(), [...catalogIds].sort());
+  assert.equal(linkIds.length, releasedIds.length);
+  assert.deepEqual([...linkIds].sort(), [...releasedIds].sort());
 
-  for (const id of catalogIds) {
+  for (const id of preReleaseIds) {
+    const pre = songPreReleaseLinks[id];
+    assert.ok(pre && new URL(pre.preSaveUrl).protocol === 'https:', `${id} missing preSaveUrl`);
+  }
+
+  for (const id of releasedIds) {
     const entry = songStreamingLinks[id];
     const apple = songAppleArtwork[id];
     assert.ok(entry, `${id} missing streaming entry`);

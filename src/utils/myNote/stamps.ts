@@ -118,7 +118,7 @@ function analyzeSetlists(setlists: readonly Pick<SavedSetlistItem, 'title' | 'en
     let hasNarazaki = false;
     let hasMatsuura = false;
     for (const song of songsInList) {
-      const creditName = songwriterInfo(song)?.name ?? '藤原聡';
+      const creditName = songwriterInfo(song)?.name ?? '';
       if (creditName === '藤原聡') hasFujiwaraSolo = true;
       if (creditName.includes('小笹大輔')) hasOzasa = true;
       if (creditName.includes('楢﨑誠')) hasNarazaki = true;
@@ -135,18 +135,18 @@ function analyzeSetlists(setlists: readonly Pick<SavedSetlistItem, 'title' | 'en
     if (len >= 5 && ANTHEM_FINALE_IDS.has(normalized[len - 1]?.songId ?? '')) hasAnthemFinale = true;
 
     if (len >= 6) {
-      const bpmTotal = songsInList.reduce((sum, song) => sum + song.bpm, 0);
+      const bpmTotal = songsInList.reduce((sum, song) => sum + (song.bpm ?? 0), 0);
       if (bpmTotal / len >= 130) hasHighBpmSetlist = true;
     }
 
-    const balladCount = songsInList.filter((song) => song.sound === 'emotional_ballad').length;
+    const balladCount = songsInList.filter((song) => !song.isUnreleased && song.sound === 'emotional_ballad').length;
     if (balladCount >= 4) hasBalladSetlist = true;
 
-    const pianoCount = songsInList.filter((song) => song.sound === 'piano_pop').length;
-    const brassCount = songsInList.filter((song) => song.sound === 'brass_funk').length;
+    const pianoCount = songsInList.filter((song) => !song.isUnreleased && song.sound === 'piano_pop').length;
+    const brassCount = songsInList.filter((song) => !song.isUnreleased && song.sound === 'brass_funk').length;
     if (pianoCount >= 3 && brassCount >= 3) hasBrassAndPianoSetlist = true;
 
-    const highToneCount = songsInList.filter((song) => song.vocalRange.chestSemitoneScore >= 74).length;
+    const highToneCount = songsInList.filter((song) => (song.vocalRange.chestSemitoneScore ?? 0) >= 74).length;
     if (highToneCount >= 5) hasHighToneSetlist = true;
 
     const albumCounts = new Map<string, number>();
@@ -1408,7 +1408,7 @@ function buildStampsFromMetrics(input: MyNoteEngagementInput, m: ComputedMetrics
     {
       id: 'vocal-range-visit',
       label: 'カラオケの達人',
-      hint: '「掲載90曲の音域・発売日一覧」ページを開く',
+      hint: '「掲載91曲の音域・発売日一覧」ページを開く',
       areaHint: '音域・発売日一覧',
       unlocked: input.visitedVocalRange,
       category: 'explore',

@@ -26,13 +26,16 @@ test('絞った全件を並べ替えてから18曲に区切り、元の配列を
   assert.deepEqual(matching, original);
   assert.deepEqual(new Set(sorted.map(song => song.id)), new Set(matching.map(song => song.id)));
   const all = sortSongTable(HIGEDAN_SONGS, { key: 'chest', direction: 'descending' });
-  assert.equal(all.length, 90);
-  assert.equal(all.slice(0, 18)[0].vocalRange.chestSemitoneScore, Math.max(...HIGEDAN_SONGS.map(song => song.vocalRange.chestSemitoneScore)));
+  assert.equal(all.length, 91);
+  assert.equal(
+    all.slice(0, 18)[0].vocalRange.chestSemitoneScore,
+    Math.max(...HIGEDAN_SONGS.map(song => song.vocalRange.chestSemitoneScore ?? 0)),
+  );
 });
 
-test('調査中のBPM・未掲載のCD日付は昇降どちらも最後に置く', () => {
+test('調査中・未公開のBPM・未掲載のCD日付は昇降どちらも最後に置く', () => {
   for (const direction of ['ascending', 'descending'] as const) {
-    const tempos = sortSongTable(HIGEDAN_SONGS, { key: 'bpm', direction }).map(song => isTempoUnderReview(song.id));
+    const tempos = sortSongTable(HIGEDAN_SONGS, { key: 'bpm', direction }).map(song => isTempoUnderReview(song.id) || song.bpm === null);
     const firstUnknown = tempos.indexOf(true);
     assert.ok(firstUnknown >= 0);
     assert.ok(tempos.slice(firstUnknown).every(Boolean));

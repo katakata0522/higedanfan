@@ -3,13 +3,15 @@ import test from 'node:test';
 import { catalogEntries } from './catalogEntries.ts';
 import songEvidence from './songEvidence.json' with { type: 'json' };
 import { songAppleArtwork } from './songAppleArtwork.ts';
+import { songPreReleaseLinks } from './songStreamingLinks.ts';
 
-test('全90曲に検証済み Apple Music ジャケットURLとトラックIDが対応している', () => {
+test('公開済み楽曲に検証済み Apple Music ジャケットURLとトラックIDが対応している', () => {
   const catalogIds = catalogEntries.map(song => song.id).sort();
   const artworkIds = Object.keys(songAppleArtwork).sort();
-  assert.deepEqual(artworkIds, catalogIds);
+  const expectedReleasedIds = catalogIds.filter(id => !(songPreReleaseLinks[id] && !songEvidence[id as keyof typeof songEvidence].apple));
+  assert.deepEqual(artworkIds, expectedReleasedIds);
 
-  for (const id of catalogIds) {
+  for (const id of expectedReleasedIds) {
     const entry = songAppleArtwork[id];
     const evidence = songEvidence[id as keyof typeof songEvidence];
     assert.ok(evidence, `${id}: songEvidence がありません`);
@@ -36,7 +38,7 @@ test('単独ジャケットのあるシングル・EP曲は収録アルバムで
     'soulsoup', 'lady-song', 'driver-song', 'tell-me-baby', 'brothers-song',
     'bad-for-me', 'hello-song', 'parabola-song', 'laughter-song', 'universe-song',
     'nichijou-song', 'chessboard-song', 'same-blue', 'rashisa', 'fifty-percent',
-    'sanitizer', 'make-me-wonder', 'elderflower', 'stardust',
+    'sanitizer', 'make-me-wonder', 'elderflower', 'stardust', 'evergreen',
   ];
 
   for (const id of singleFirstSongIds) {

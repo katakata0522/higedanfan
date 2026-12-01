@@ -92,6 +92,7 @@ const featureOverrides: Record<string, string> = {
   'make-me-wonder': '「当たり前」を揺らす、未知への好奇心。',
   'elderflower': '受け取った思いが、次の誰かへ渡っていく。',
   'stardust': 'ぶつかり合うことで、星くずは光り出す。',
+  'evergreen': '幼い頃からともにあったポケモンへの想いを込めて。',
 };
 
 /** 曲ごとの紹介と聴きどころを返す。 */

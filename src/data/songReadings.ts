@@ -90,4 +90,5 @@ export const songReadings: Readonly<Record<string, string>> = {
   "make-me-wonder": "めいくみーわんだー",
   "elderflower": "えるだーふらわー",
   "stardust": "すたーだすと",
+  "evergreen": "えばーぐりーん",
 };

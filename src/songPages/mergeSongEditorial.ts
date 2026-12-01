@@ -25,7 +25,8 @@ export function mergeSongEditorial(
   const sourcePurposes = new Map<string, Set<string>>();
   for (const original of [...article.sources, ...pageSources]) {
     const rawUrl = original.evidence ? fact?.[original.evidence] : original.url;
-    const aliasedUrl = rawUrl && sourceUrlAliases[rawUrl] ? sourceUrlAliases[rawUrl] : rawUrl;
+    if (typeof rawUrl !== 'string' || !rawUrl) continue;
+    const aliasedUrl = sourceUrlAliases[rawUrl] ? sourceUrlAliases[rawUrl] : rawUrl;
     const source: EditorialSource = !original.evidence && aliasedUrl && aliasedUrl !== original.url
       ? { ...original, url: aliasedUrl }
       : original;

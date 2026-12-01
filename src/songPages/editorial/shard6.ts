@@ -167,4 +167,22 @@ export const editorialShard6: Record<string, SongEditorial> = {
     ],
     sources: [{"label":"MANTANWEB ドラマ主題歌発表","purpose":"台本を読んだバンドのコメント","url":"https://mantan-web.jp/article/20260318dog00m200124000a.html"}, { label: 'Official髭男dism 公式ニュース', purpose: 'ドラマ「ＧＩＦＴ」主題歌とリリース情報', url: 'https://higedan.com/news/detail/101603' }],
   },
+  'evergreen': {
+    feature: 'これからも 僕らはずっと色褪せないでいよう\nエバーグリーン 一緒に 僕らはずっと大人になっていこう',
+    featureCredit: '— Official髭男dism「エバーグリーン」（作詞：藤原聡）',
+    featureKind: 'lyric-quote',
+    paragraphs: [
+      '幼い頃からそばにあった記憶を携えたまま、気づけば大人になっている。「エバーグリーン」は、伸びやかな響きに乗せて、迷いや心の成長痛さえ抱きしめながら歩き続けるための熱を届ける曲。',
+      'ポケモン30周年を記念した『Pokémon Special Music Video「エバーグリーン」』のために書き下ろされた。2020年にBUMP OF CHICKEN「アカシア」で届けられた『GOTCHA!』に続く特別MVでもあり、「アカシア」の赤と「エバーグリーン」の緑という対比には、原点である『ポケットモンスター 赤・緑』から続く年月も重なって見える。',
+      'バンドは、音楽とともにずっと人生のそばにいてくれたポケモンへの想いを振り返り、「不朽の名作」だけでなく自分にとっての「不朽の人生」を歩みたいとコメントしている。山田尚子監督とMADHOUSEが描いた温かな日々とともに、かつて夢中になった気持ちごと前へ進む背中を押してくれる一曲。',
+    ],
+    sources: [
+      { label: 'Official髭男dism 公式ニュース', purpose: '配信日・MV公開・キャンペーン案内', url: 'https://higedan.com/news/detail/101753' },
+      { label: 'PONY CANYON NEWS（MV公開・コメント）', purpose: 'バンドと山田尚子監督のコメント全文', url: 'https://news.ponycanyon.co.jp/2026/11/128432' },
+      { label: '音楽ナタリー', purpose: 'スペシャルMV公開ニュース', url: 'https://natalie.mu/music/news/700420' },
+      { label: 'PR TIMES（BLUE RIGHTS）', purpose: '作詞・作曲・編曲クレジットと映像制作陣', url: 'https://prtimes.jp/main/html/rd/p/000000015.000141283.html' },
+      { label: 'MEDIAMIXI', purpose: '「GOTCHA!」から続く特別MVの位置づけ', url: 'https://mediamixi.jp/news/19868/' },
+      { label: 'Official髭男dism『エバーグリーン』特設サイト', purpose: '配信情報・楽曲シェアキャンペーン案内', url: 'https://evergreen.ponycanyon.co.jp/' },
+    ],
+  },
 };

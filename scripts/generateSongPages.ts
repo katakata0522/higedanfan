@@ -7,7 +7,7 @@ import { applySongEditorial } from '../src/songPages/applySongEditorial';
 import { editorialArticles } from '../src/songPages/editorialArticles';
 import { officialVideoDescription, officialVideos, relatedSongs } from '../src/songPages/songConnections';
 import { songAppleArtwork } from '../src/data/songAppleArtwork';
-import { songStreamingLinks } from '../src/data/songStreamingLinks';
+import { songPreReleaseLinks, songStreamingLinks } from '../src/data/songStreamingLinks';
 import { tempoAlternatives } from '../src/data/tempoAlternatives';
 import { songwriterInfo } from '../src/utils/songCatalog';
 import type { EditorialSongPageData } from '../src/songPages/EditorialSongPageData';
@@ -19,14 +19,18 @@ const dataDir = join(root, 'src/songPages/data');
 const evidence = JSON.parse(readFileSync(join(root, 'src/data/songEvidence.json'), 'utf8')) as Record<string, {
   recording: string;
   release: string;
-  seconds: number;
-  apple: string;
+  seconds: number | null;
+  apple: string | null;
+  tempo: number | null;
+  low: string | null;
+  chest: string | null;
+  falsetto: string | null;
   cdSource: string;
-  rangeSource: string;
-  tempoSource: string;
-  styleSource: string;
+  rangeSource: string | null;
+  tempoSource: string | null;
+  styleSource: string | null;
   otherRange: string[] | null;
-  otherSource: string;
+  otherSource: string | null;
   album: string;
 }>;
 
@@ -67,11 +71,19 @@ function renderHtml(page: EditorialSongPageData, title: string): string {
   const credit = songwriterInfo({ id: page.id, title });
   const paragraphs = page.overview.map(paragraph => `            <p>${escapeHtml(paragraph)}</p>`).join('\n');
   const streaming = songStreamingLinks[page.id];
-  const listening = [
-    `<a href="${escapeHtml(fact.apple)}" target="_blank" rel="noopener noreferrer">Apple Music</a>`,
-    `<a href="${escapeHtml(streaming.spotifyUrl)}" target="_blank" rel="noopener noreferrer">Spotify</a>`,
-    `<a href="${escapeHtml(streaming.amazonUrl)}" target="_blank" rel="noopener noreferrer">Amazon Music</a>`,
-  ].join(' ');
+  const preRelease = songPreReleaseLinks[page.id];
+  const listening = fact.apple && streaming
+    ? [
+        `<a href="${escapeHtml(fact.apple)}" target="_blank" rel="noopener noreferrer">Apple Music</a>`,
+        `<a href="${escapeHtml(streaming.spotifyUrl)}" target="_blank" rel="noopener noreferrer">Spotify</a>`,
+        `<a href="${escapeHtml(streaming.amazonUrl)}" target="_blank" rel="noopener noreferrer">Amazon Music</a>`,
+      ].join(' ')
+    : preRelease
+      ? [
+          `<a href="${escapeHtml(preRelease.preSaveUrl)}" target="_blank" rel="noopener noreferrer">Pre-add / Pre-save</a>`,
+          ...(preRelease.specialSiteUrl ? [`<a href="${escapeHtml(preRelease.specialSiteUrl)}" target="_blank" rel="noopener noreferrer">特設サイト</a>`] : []),
+        ].join(' ')
+      : '';
   const video = '';
   const related = relatedSongs(page.id).map(item =>
     `<li><a href="/higedanfan/songs/${escapeHtml(item.id)}/">${escapeHtml(item.title)}</a>：${escapeHtml(item.reason)}</li>`).join('');
@@ -104,7 +116,7 @@ function renderHtml(page: EditorialSongPageData, title: string): string {
           {
             '@type': 'ListItem',
             position: 2,
-            name: '楽曲ガイド（掲載90曲）',
+            name: '楽曲ガイド（掲載91曲）',
             item: 'https://katakatalab.com/higedanfan/discography/',
           },
           {
@@ -119,7 +131,7 @@ function renderHtml(page: EditorialSongPageData, title: string): string {
         '@type': 'MusicRecording',
         '@id': `${url}#recording`,
         name: title,
-        duration: formatIsoDuration(fact.seconds),
+        ...(fact.seconds !== null ? { duration: formatIsoDuration(fact.seconds) } : {}),
         ...(releaseIso ? { datePublished: releaseIso } : {}),
         byArtist: {
           '@type': 'MusicGroup',
@@ -247,7 +259,9 @@ for (const song of [...catalogEntries].sort((a, b) => a.guideOrder - b.guideOrde
   const page = applySongEditorial(customPages.get(id) ?? autoSongPage(id));
   const fact = evidence[id];
   const appleArtwork = songAppleArtwork[id];
-  if (!fact || page.id !== id || !fact.recording || !isHttpsUrl(fact.apple)) {
+  const preRelease = songPreReleaseLinks[id];
+  const isPreRelease = Boolean(preRelease && !fact.apple);
+  if (!fact || page.id !== id || !fact.recording || (!isPreRelease && !isHttpsUrl(fact.apple ?? '')) || (isPreRelease && !isHttpsUrl(fact.cdSource))) {
     throw new Error(`${id}: 楽曲IDと検証済みデータ・公式URLを確認してください`);
   }
   if (officialVideos[id] && !isHttpsUrl(officialVideos[id])) {
@@ -260,11 +274,17 @@ for (const song of [...catalogEntries].sort((a, b) => a.guideOrder - b.guideOrde
     throw new Error(`${id}: テンポ別資料URLが不正です`);
   }
   const streaming = songStreamingLinks[id];
-  if (!appleArtwork || !isHttpsUrl(appleArtwork.artworkUrl) || !isHttpsUrl(appleArtwork.appleUrl)) {
-    throw new Error(`${id}: Apple Music ジャケットURLと公式リンクを確認してください`);
-  }
-  if (!streaming || !isHttpsUrl(streaming.spotifyUrl) || !isHttpsUrl(streaming.amazonUrl)) {
-    throw new Error(`${id}: Spotify と Amazon Music の公式リンクを確認してください`);
+  if (isPreRelease) {
+    if (!preRelease || !isHttpsUrl(preRelease.preSaveUrl) || (preRelease.specialSiteUrl && !isHttpsUrl(preRelease.specialSiteUrl))) {
+      throw new Error(`${id}: 配信前案内URLを確認してください`);
+    }
+  } else {
+    if (!appleArtwork || !isHttpsUrl(appleArtwork.artworkUrl) || !isHttpsUrl(appleArtwork.appleUrl)) {
+      throw new Error(`${id}: Apple Music ジャケットURLと公式リンクを確認してください`);
+    }
+    if (!streaming || !isHttpsUrl(streaming.spotifyUrl) || !isHttpsUrl(streaming.amazonUrl)) {
+      throw new Error(`${id}: Spotify と Amazon Music の公式リンクを確認してください`);
+    }
   }
   if (!page.feature.text || !page.feature.credit || page.overview.length === 0 || page.overview.some(text => !text.trim())) {
     throw new Error(`${id}: 紹介文と概要を入力してください`);
@@ -278,14 +298,16 @@ for (const song of [...catalogEntries].sort((a, b) => a.guideOrder - b.guideOrde
   if (page.albumTrack !== undefined && (!Number.isInteger(page.albumTrack) || page.albumTrack < 1)) {
     throw new Error(`${id}: 収録順を確認してください`);
   }
-  if (page.sources.length === 0 || page.sources.some(source => !source.label || !source.purpose
-      || !isHttpsUrl(source.evidence ? fact[source.evidence] : source.url!))) {
+  if (page.sources.length === 0 || page.sources.some(source => {
+    const rawHref = source.evidence ? fact[source.evidence] : source.url;
+    return !source.label || !source.purpose || typeof rawHref !== 'string' || !isHttpsUrl(rawHref);
+  })) {
     throw new Error(`${id}: 出典のURLと説明を確認してください`);
   }
   if (page.vocalVariants?.some(variant => !variant.label || !variant.value || !variant.sourceLabel || !isHttpsUrl(variant.sourceUrl))) {
     throw new Error(`${id}: 音域の採譜差と出典を確認してください`);
   }
-  if (fact.otherRange && (fact.otherRange.length !== 3 || fact.otherRange.some(value => !value.trim()) || !isHttpsUrl(fact.otherSource))) {
+  if (fact.otherRange && (fact.otherRange.length !== 3 || fact.otherRange.some(value => !value.trim()) || !fact.otherSource || !isHttpsUrl(fact.otherSource))) {
     throw new Error(`${id}: 別の採譜値と出典を確認してください`);
   }
   const outputDir = join(root, 'songs', id);

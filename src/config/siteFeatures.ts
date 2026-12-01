@@ -31,19 +31,19 @@ export const PUBLIC_CORNERS: readonly PublicCornerMeta[] = [
   {
     id: 'discography',
     slug: 'discography',
-    heading: '楽曲ガイド（掲載90曲）',
-    title: `楽曲ガイド（掲載90曲）｜${SITE_FULL_TITLE}`,
+    heading: '楽曲ガイド（掲載91曲）',
+    title: `楽曲ガイド（掲載91曲）｜${SITE_FULL_TITLE}`,
     description:
-      'Official髭男dismの掲載90曲をまとめた楽曲ガイド。1曲ごとの音域やテンポ、タイアップ、収録作品、制作背景を検索して曲ページへ進めます。',
-    summary: '掲載90曲ごとの音域やテンポ、タイアップ・制作秘話・隠れた聴きどころを検索して各曲ページでじっくり読めます。',
+      'Official髭男dismの掲載91曲をまとめた楽曲ガイド。1曲ごとの音域やテンポ、タイアップ、収録作品、制作背景を検索して曲ページへ進めます。',
+    summary: '掲載91曲ごとの音域やテンポ、タイアップ・制作秘話・隠れた聴きどころを検索して各曲ページでじっくり読めます。',
   },
   {
     id: 'vocal_range',
     slug: 'vocal-range',
-    heading: '掲載90曲の音域・発売日一覧',
+    heading: '掲載91曲の音域・発売日一覧',
     title: `音域一覧・カラオケ選曲ガイド｜${SITE_FULL_TITLE}`,
     description:
-      'Official髭男dism掲載90曲の地声最低音・地声最高音・ファルセット最高音・BPM・配信日を一覧比較。カラオケ選曲や音域チェックに役立ちます。',
+      'Official髭男dism掲載91曲の地声最低音・地声最高音・ファルセット最高音・BPM・配信日を一覧比較。カラオケ選曲や音域チェックに役立ちます。',
     summary: '地声最低音・地声最高音・裏声最高音やBPM・発売日を一覧で比較し、カラオケ選曲の目安を探せます。',
   },
   {

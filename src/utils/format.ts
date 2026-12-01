@@ -14,7 +14,8 @@ export function formatIsoDateDot(isoDate: string): string {
   return isoDate.replaceAll('-', '.');
 }
 
-export function formatDuration(seconds: number): string {
+export function formatDuration(seconds: number | null): string {
+  if (seconds === null) return '-';
   const safeSec = Math.max(0, Math.floor(Number(seconds) || 0));
   const mins = Math.floor(safeSec / 60);
   const secs = safeSec % 60;
@@ -26,6 +27,7 @@ export function formatApproxBpm(bpm: number): string {
   return `約${Math.round(bpm)}`;
 }
 
-export function formatSongBpm(songId: string, bpm: number): string {
+export function formatSongBpm(songId: string, bpm: number | null): string {
+  if (bpm === null) return '-';
   return isTempoUnderReview(songId) ? '調査中' : formatApproxBpm(bpm);
 }

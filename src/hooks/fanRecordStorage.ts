@@ -57,7 +57,7 @@ function parseFanRecordRoot(raw: string): Partial<PersistedState> {
   return parsed;
 }
 
-/** Validates v1 storage root shape and returns resetEpoch without cloning all 90 SongItems. */
+/** Validates v1 storage root shape and returns resetEpoch without cloning all 91 SongItems. */
 export function readResetEpoch(raw: string): string {
   const parsed = parseFanRecordRoot(raw);
   return typeof parsed.resetEpoch === 'string' && parsed.resetEpoch.length <= 120 ? parsed.resetEpoch : '';

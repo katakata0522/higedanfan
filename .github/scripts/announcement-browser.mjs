@@ -23,7 +23,11 @@ export async function verifyAnnouncements(browser, root) {
         const search = page.getByLabel('曲名・読み・タイアップで検索');
         if (javaScriptEnabled) await search.fill('');
         const list = page.getByRole('list', { name: '配信予定の楽曲' });
-        assert.equal(await list.getByRole('listitem').count(), songAnnouncements.length);
+        if (songAnnouncements.length === 0) {
+          assert.equal(await list.count(), 0);
+        } else {
+          assert.equal(await list.getByRole('listitem').count(), songAnnouncements.length);
+        }
         for (const song of songAnnouncements) {
           const title = list.getByText(song.title, { exact: true });
           const row = list.getByRole('listitem').filter({ has: page.getByText(song.title, { exact: true }) });

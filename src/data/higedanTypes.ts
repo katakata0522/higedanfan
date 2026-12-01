@@ -4,11 +4,11 @@ export type SoundTag = 'piano_pop' | 'brass_funk' | 'emotional_ballad' | 'stadiu
 export type EraTag = 'indies_escaparade' | 'traveler' | 'editorial' | 'rejoice' | 'latest_2025_2026';
 
 export interface VocalRangeInfo {
-  lowestNote: string; // e.g. 'mid1F (F3)'
-  highestChestNote: string; // e.g. 'hiC# (C#5)'
-  highestFalsettoNote: string; // e.g. 'hiE (E5)'
-  chestSemitoneScore: number; // MIDI note index of highest chest note for sorting (e.g. C5=72, C#5=73, D5=74, D#5=75, E5=76)
-  rangeSpanSemitones: number; // total vocal span in semitones
+  lowestNote: string; // e.g. 'mid1F (F3)' or '-' when unreleased
+  highestChestNote: string; // e.g. 'hiC# (C#5)' or '-' when unreleased
+  highestFalsettoNote: string; // e.g. 'hiE (E5)', '—' (no falsetto), or '-' when unreleased
+  chestSemitoneScore: number | null; // MIDI note index of highest chest note for sorting, or null when unreleased
+  rangeSpanSemitones: number | null; // total vocal span in semitones, or null when unreleased
   highNoteSection: string; // Copyright-safe section + timestamp description
   lowNoteSection: string; // Copyright-safe section + timestamp description
   singingAdvice: string; // One-sentence vocal / karaoke advice
@@ -23,9 +23,10 @@ export interface SongItem {
   album: string;
   era: EraTag;
   releaseDate: string;
-  durationSec: number; // e.g. 326 for 5:26
-  bpm: number;
+  durationSec: number | null; // e.g. 326 for 5:26, or null when unreleased
+  bpm: number | null;
   keyChanges: number | null;
+  isUnreleased?: boolean;
   energyLevel: number; // 1 to 10
   moods: MoodTag[];
   situations: SituationTag[];

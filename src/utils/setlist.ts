@@ -129,12 +129,12 @@ export function calculateSetlistStats(
     };
   }
 
-  const totalDurationSec = resolved.reduce((acc, item) => acc + item.song.durationSec, 0);
+  const totalDurationSec = resolved.reduce((acc, item) => acc + (item.song.durationSec ?? 0), 0);
   const totalMinutes = Math.floor(totalDurationSec / 60);
   const remainSeconds = totalDurationSec % 60;
-  const confirmedTempos = resolved.filter(item => !isTempoUnderReview(item.song.id));
+  const confirmedTempos = resolved.filter(item => !isTempoUnderReview(item.song.id) && item.song.bpm !== null);
   const avgBpm = confirmedTempos.length
-    ? Math.round(confirmedTempos.reduce((acc, item) => acc + item.song.bpm, 0) / confirmedTempos.length)
+    ? Math.round(confirmedTempos.reduce((acc, item) => acc + (item.song.bpm ?? 0), 0) / confirmedTempos.length)
     : null;
   const energies = resolved.map((item) => item.song.energyLevel);
   const avgEnergy = energies.reduce((acc, value) => acc + value, 0) / resolved.length;
@@ -169,7 +169,7 @@ export function calculateSetlistStats(
       index: r.index,
       title: r.song.title,
       energy: r.song.energyLevel,
-      bpm: r.song.bpm,
+      bpm: r.song.bpm ?? 0,
       isEncore: r.isEncore,
     })),
     vibeTitle,

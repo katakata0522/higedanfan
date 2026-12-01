@@ -70,11 +70,11 @@ export function filterAndSortDiscography(
 
   if (filter.sortBy === 'bpm') {
     return filtered
-      .map((song) => ({ song, pending: isTempoUnderReview(song.id) }))
+      .map((song) => ({ song, pending: isTempoUnderReview(song.id) || song.bpm === null }))
       .sort((a, b) => {
         if (a.pending !== b.pending) return a.pending ? 1 : -1;
         if (a.pending) return a.song.guideOrder - b.song.guideOrder;
-        return b.song.bpm - a.song.bpm || b.song.votes.overall - a.song.votes.overall;
+        return (b.song.bpm ?? 0) - (a.song.bpm ?? 0) || b.song.votes.overall - a.song.votes.overall;
       })
       .map((entry) => entry.song);
   }
@@ -103,18 +103,30 @@ export function filterAndSortDiscography(
           (a.trackNumber ?? 99) - (b.trackNumber ?? 99) ||
           a.guideOrder - b.guideOrder
         );
-      case 'highest_note':
+      case 'highest_note': {
+        const aChest = a.vocalRange.chestSemitoneScore;
+        const bChest = b.vocalRange.chestSemitoneScore;
+        if (aChest === null || bChest === null) {
+          return Number(aChest === null) - Number(bChest === null) || a.guideOrder - b.guideOrder;
+        }
         return (
-          b.vocalRange.chestSemitoneScore - a.vocalRange.chestSemitoneScore ||
-          b.vocalRange.rangeSpanSemitones - a.vocalRange.rangeSpanSemitones ||
+          bChest - aChest ||
+          (b.vocalRange.rangeSpanSemitones ?? 0) - (a.vocalRange.rangeSpanSemitones ?? 0) ||
           a.guideOrder - b.guideOrder
         );
-      case 'vocal_span':
+      }
+      case 'vocal_span': {
+        const aSpan = a.vocalRange.rangeSpanSemitones;
+        const bSpan = b.vocalRange.rangeSpanSemitones;
+        if (aSpan === null || bSpan === null) {
+          return Number(aSpan === null) - Number(bSpan === null) || a.guideOrder - b.guideOrder;
+        }
         return (
-          b.vocalRange.rangeSpanSemitones - a.vocalRange.rangeSpanSemitones ||
-          b.vocalRange.chestSemitoneScore - a.vocalRange.chestSemitoneScore ||
+          bSpan - aSpan ||
+          (b.vocalRange.chestSemitoneScore ?? 0) - (a.vocalRange.chestSemitoneScore ?? 0) ||
           a.guideOrder - b.guideOrder
         );
+      }
       default:
         return 0;
     }

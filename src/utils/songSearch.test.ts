@@ -52,8 +52,8 @@ test('phone keyboard variants and known title readings find their song first', (
   }
 });
 
-test('全90曲をひらがな・カタカナ・英字の検索語で見つけられる', () => {
-  assert.equal(HIGEDAN_SONGS.length, 90);
+test('全91曲をひらがな・カタカナ・英字の検索語で見つけられる', () => {
+  assert.equal(HIGEDAN_SONGS.length, 91);
   assert.deepEqual(Object.keys(songLatinReadings).sort(), HIGEDAN_SONGS.map(song => song.id).sort());
   for (const song of HIGEDAN_SONGS) {
     const reading = songReadings[song.id];
@@ -72,6 +72,7 @@ test('カタカナ原題を英語の綴りや数字を使った表記でも探�
     ['No Doubt', 'no-doubt'], ['Yesterday', 'yesterday-song'],
     ['Mixed Nuts', 'mixed-nuts'], ['White Noise', 'white-noise'],
     ['115man kilo no film', '115man-kilo'], ['Stardust', 'stardust'],
+    ['Evergreen', 'evergreen'],
   ]) assert.equal(search(query)[0]?.id, id, query);
 });
 

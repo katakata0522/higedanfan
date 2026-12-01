@@ -1,5 +1,5 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, ChevronRight, ExternalLink, Menu, NotebookPen, Play, Plus } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, ExternalLink, Menu, Music2, NotebookPen, Play, Plus } from 'lucide-react';
 import { verifiedSongs as HIGEDAN_SONGS } from '../data/fullCatalogSongs';
 import { songEvidence } from '../data/fullCatalogSongs';
 import { useFanRecords } from '../hooks/useFanRecords';
@@ -18,7 +18,7 @@ import {
   youtubeExternalOnlySongs,
 } from './songConnections';
 import { songAppleArtwork } from '../data/songAppleArtwork';
-import { songStreamingLinks } from '../data/songStreamingLinks';
+import { songPreReleaseLinks, songStreamingLinks } from '../data/songStreamingLinks';
 import { getQuoteSizeTier, splitCreditChunks, splitQuoteLinePhrases } from './quoteTypography';
 import { formatAlbumDisplayName } from '../utils/songCatalog';
 import { recordMyNoteSongRead } from '../utils/myNoteProfile';
@@ -43,8 +43,12 @@ export function EditorialSongPage({ page }: { page: EditorialSongPageData }) {
   const song = HIGEDAN_SONGS.find(item => item.id === page.id)!;
   const fact = songEvidence[page.id as keyof typeof songEvidence];
   const appleArtwork = songAppleArtwork[page.id];
+  const streaming = songStreamingLinks[page.id];
+  const preRelease = songPreReleaseLinks[page.id];
+  const releaseUrl = appleArtwork?.appleUrl ?? fact.apple;
   const otherTempos = tempoAlternatives[page.id];
   const tempoUnderReview = isTempoUnderReview(page.id);
+  const tempoMissing = fact.tempo === null;
   const quoteTier = page.feature.kind === 'lyric-quote' ? getQuoteSizeTier(page.feature.text) : null;
   const quoteLines = page.feature.kind === 'lyric-quote'
     ? page.feature.text.split('\n').map(splitQuoteLinePhrases)
@@ -272,37 +276,58 @@ export function EditorialSongPage({ page }: { page: EditorialSongPageData }) {
                   referrerPolicy="no-referrer"
                   onError={() => setArtworkFailed(true)}
                 />
+              ) : preRelease ? (
+                <div className="cover-placeholder cover-placeholder--upcoming" aria-label={`${fact.recording} ${fact.release} 配信予定`}>
+                  <Music2 size={36} strokeWidth={1.7} aria-hidden="true" />
+                  <span className="cover-upcoming-date">{fact.release}</span>
+                  <span className="cover-upcoming-label">配信予定</span>
+                </div>
               ) : (
                 <div className="cover-placeholder" aria-hidden="true" />
               )}
-              <figcaption className="cover-caption">
-                <a
-                  className="cover-apple-badge"
-                  href={appleArtwork?.appleUrl ?? fact.apple}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Apple Musicで「${fact.recording}」を聴く`}
-                >
-                  <img
-                    className="cover-apple-badge-img"
-                    src={`${base}badges/listen-on-apple-music-ja.svg`}
-                    alt="Apple Musicで聴く"
-                    width={140}
-                    height={40}
-                  />
-                </a>
-              </figcaption>
+              {(releaseUrl || preRelease) && (
+                <figcaption className="cover-caption">
+                  {releaseUrl ? (
+                    <a
+                      className="cover-apple-badge"
+                      href={releaseUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Apple Musicで「${fact.recording}」を聴く`}
+                    >
+                      <img
+                        className="cover-apple-badge-img"
+                        src={`${base}badges/listen-on-apple-music-ja.svg`}
+                        alt="Apple Musicで聴く"
+                        width={140}
+                        height={40}
+                      />
+                    </a>
+                  ) : preRelease ? (
+                    <a
+                      className="cover-prereserve-badge"
+                      href={preRelease.preSaveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`「${fact.recording}」をPre-add / Pre-saveで事前予約する（新しいタブ）`}
+                    >
+                      <span>Pre-add / Pre-save</span>
+                      <ExternalLink size={12} aria-hidden="true" />
+                    </a>
+                  ) : null}
+                </figcaption>
+              )}
             </figure>
             <div className="hero-content">
               <h1 id="song-title">{song.title}</h1>
               <p className="recording">収録作品：<span>{formatAlbumDisplayName(fact.album)}</span></p>
 
               <dl className="song-facts">
-                <div className="fact-item"><dt>演奏時間</dt><dd>{formatDuration(fact.seconds)}</dd></div>
-                <div className="fact-item"><dt>テンポ</dt><dd>{formatSongBpm(page.id, fact.tempo)}{!tempoUnderReview && <> <small>BPM</small></>}</dd></div>
-                <div className="fact-item"><dt>地声最低</dt><dd>{fact.low}</dd></div>
-                <div className="fact-item"><dt>地声最高</dt><dd>{fact.chest}</dd></div>
-                <div className={fact.falsetto ? 'fact-item' : 'fact-item fact-item--missing'}><dt>裏声最高</dt><dd>{fact.falsetto ?? '—'}</dd></div>
+                <div className={fact.seconds === null ? 'fact-item fact-item--missing' : 'fact-item'}><dt>演奏時間</dt><dd>{formatDuration(fact.seconds)}</dd></div>
+                <div className={tempoMissing ? 'fact-item fact-item--missing' : 'fact-item'}><dt>テンポ</dt><dd>{formatSongBpm(page.id, fact.tempo)}{!tempoUnderReview && !tempoMissing && <> <small>BPM</small></>}</dd></div>
+                <div className={!fact.low ? 'fact-item fact-item--missing' : 'fact-item'}><dt>地声最低</dt><dd>{fact.low ?? '-'}</dd></div>
+                <div className={!fact.chest ? 'fact-item fact-item--missing' : 'fact-item'}><dt>地声最高</dt><dd>{fact.chest ?? '-'}</dd></div>
+                <div className={fact.low && fact.chest && fact.falsetto ? 'fact-item' : 'fact-item fact-item--missing'}><dt>裏声最高</dt><dd>{fact.low && fact.chest ? (fact.falsetto ?? '—') : '-'}</dd></div>
               </dl>
               {tempoUnderReview && <p className="tempo-explanation">テンポは資料によって値が異なるため、確認中です。</p>}
             </div>
@@ -353,9 +378,11 @@ export function EditorialSongPage({ page }: { page: EditorialSongPageData }) {
               {page.rangeNote && <p className="range-note">{page.rangeNote}</p>}
             </div>
             <p className="overview-sources">参考にした資料：{' '}
-              {page.sources.slice(0, 2).map((source, index) => (
-                <span key={`${source.label}-${index}`}>{index > 0 && '、'}<a href={source.evidence ? fact[source.evidence] : source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></span>
-              ))}
+              {page.sources.slice(0, 2).map((source, index) => {
+                const href = source.evidence ? fact[source.evidence] : source.url;
+                if (!href) return null;
+                return <span key={`${source.label}-${index}`}>{index > 0 && '、'}<a href={href} target="_blank" rel="noopener noreferrer">{source.label}</a></span>;
+              })}
               {' '}<a href="#song-sources" onClick={() => { if (sourcesRef.current) sourcesRef.current.open = true; }}>ほかの資料を見る</a>
             </p>
           </section>
@@ -363,7 +390,7 @@ export function EditorialSongPage({ page }: { page: EditorialSongPageData }) {
           <section className="listen-section" aria-labelledby="listen-title">
             <div>
               <h2 id="listen-title">この曲を聴く</h2>
-              <p>気になったら、実際の楽曲も聴いてみませんか。</p>
+              <p>{preRelease ? '公開に先駆けて事前予約やMVプレミア公開をチェックできます。' : '気になったら、実際の楽曲も聴いてみませんか。'}</p>
             </div>
             {videoId && video && isExternalOnlyVideo ? (
               <a
@@ -381,60 +408,102 @@ export function EditorialSongPage({ page }: { page: EditorialSongPageData }) {
                 </span>
               </a>
             ) : videoId && video ? (
-              isPlayerLoaded ? (
-                <div className="listen-video-wrap">
-                  <iframe
-                    className="listen-video-frame"
-                    src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1`}
-                    title={`${song.title}の公式動画・音源`}
-                    sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allow="autoplay; encrypted-media; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setIsPlayerLoaded(true)}
-                  aria-label={`${song.title}の公式動画をこのページで再生`}
-                  className="listen-video-card"
-                >
-                  <img src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`} alt="" loading="lazy" referrerPolicy="no-referrer" />
-                  <span className="listen-video-play">
-                    <Play size={16} aria-hidden="true" />
-                    <span>このページで動画を再生</span>
-                  </span>
-                </button>
-              )
+              <>
+                {isPlayerLoaded ? (
+                  <div className="listen-video-wrap">
+                    <iframe
+                      className="listen-video-frame"
+                      src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1`}
+                      title={`${song.title}の公式動画・音源`}
+                      sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allow="autoplay; encrypted-media; picture-in-picture"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsPlayerLoaded(true)}
+                    aria-label={`${song.title}の公式動画をこのページで再生`}
+                    className="listen-video-card"
+                  >
+                    <img src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                    <span className="listen-video-play">
+                      <Play size={16} aria-hidden="true" />
+                      <span>{preRelease ? 'プレミア公開ページを再生枠で開く' : 'このページで動画を再生'}</span>
+                    </span>
+                  </button>
+                )}
+                {videoDescription && <p className="listen-note">{videoDescription}</p>}
+              </>
             ) : null}
             <div className="listen-links">
-              <a
-                href={fact.apple}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Apple Musicで「${fact.recording}」を聴く（新しいタブで開く）`}
-              >
-                Apple Music
-              </a>
-              <a
-                href={songStreamingLinks[page.id].spotifyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Spotifyで「${fact.recording}」を聴く（新しいタブで開く）`}
-              >
-                Spotify
-              </a>
-              <a
-                href={songStreamingLinks[page.id].amazonUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Amazon Musicで「${fact.recording}」を聴く（新しいタブで開く）`}
-              >
-                Amazon Music
-              </a>
+              {fact.apple && streaming ? (
+                <>
+                  <a
+                    href={fact.apple}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Apple Musicで「${fact.recording}」を聴く（新しいタブで開く）`}
+                  >
+                    Apple Music
+                  </a>
+                  <a
+                    href={streaming.spotifyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Spotifyで「${fact.recording}」を聴く（新しいタブで開く）`}
+                  >
+                    Spotify
+                  </a>
+                  <a
+                    href={streaming.amazonUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Amazon Musicで「${fact.recording}」を聴く（新しいタブで開く）`}
+                  >
+                    Amazon Music
+                  </a>
+                </>
+              ) : preRelease ? (
+                <>
+                  <a
+                    href={preRelease.preSaveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`「${fact.recording}」をPre-add / Pre-saveで事前予約する（新しいタブで開く）`}
+                  >
+                    Pre-add / Pre-save
+                  </a>
+                  {preRelease.specialSiteUrl && (
+                    <a
+                      href={preRelease.specialSiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`「${fact.recording}」公式特設サイトを開く（新しいタブで開く）`}
+                    >
+                      特設サイト
+                    </a>
+                  )}
+                  {video && (
+                    <a
+                      href={video}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`「${fact.recording}」公式YouTubeプレミア公開ページを開く（新しいタブで開く）`}
+                    >
+                      YouTube
+                    </a>
+                  )}
+                </>
+              ) : null}
             </div>
-            <p className="listen-note">※ ジャケット画像および配信情報は Apple Music の公開情報から参照しています。</p>
+            <p className="listen-note">
+              {preRelease
+                ? `※ ${fact.release} の配信にあわせて、各配信ストアのリンク・演奏時間・音域・BPMを順次更新します。`
+                : '※ ジャケット画像および配信情報は Apple Music の公開情報から参照しています。'}
+            </p>
           </section>
 
           {related.length > 0 && <section className="related-section" aria-labelledby="related-title">
@@ -449,7 +518,7 @@ export function EditorialSongPage({ page }: { page: EditorialSongPageData }) {
             <summary><strong>データと出典</strong><span>楽曲データ・参考資料を確認する <span aria-hidden="true">▼</span></span></summary>
             <div className="sources-body">
               <dl className="source-facts">
-                <div><dt>配信日</dt><dd>{fact.release}</dd></div>
+                <div><dt>{!fact.apple ? '配信予定日' : '配信日'}</dt><dd>{fact.release}</dd></div>
                 <div><dt>収録作品</dt><dd>{formatAlbumDisplayName(fact.album)}{page.albumTrack ? `（${page.albumTrack}曲目）` : ''}</dd></div>
               </dl>
               {page.vocalVariants?.map(variant => (
@@ -463,20 +532,24 @@ export function EditorialSongPage({ page }: { page: EditorialSongPageData }) {
                 </p>
               )}
               <ul className="source-list">
-                {page.sources.map((source, index) => (
-                  <li key={`${source.label}-${index}`}>
-                    <a href={source.evidence ? fact[source.evidence] : source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>：{source.purpose}
-                  </li>
-                ))}
+                {page.sources.map((source, index) => {
+                  const href = source.evidence ? fact[source.evidence] : source.url;
+                  if (!href) return null;
+                  return (
+                    <li key={`${source.label}-${index}`}>
+                      <a href={href} target="_blank" rel="noopener noreferrer">{source.label}</a>：{source.purpose}
+                    </li>
+                  );
+                })}
               </ul>
-              {tempoUnderReview && <p className="source-caveat">資料によって数値が異なるため、テンポは調査中です。参考資料には<a href={fact.tempoSource} target="_blank" rel="noopener noreferrer">約{fact.tempo} BPM</a>との表記があります。</p>}
+              {tempoUnderReview && fact.tempo !== null && fact.tempoSource && <p className="source-caveat">資料によって数値が異なるため、テンポは調査中です。参考資料には<a href={fact.tempoSource} target="_blank" rel="noopener noreferrer">約{fact.tempo} BPM</a>との表記があります。</p>}
               {otherTempos && (
                 <p className="source-caveat">別の資料では{otherTempos.map((tempo, index) => (
                   <span key={`${tempo.url}-${tempo.value}`}>{index > 0 && '、'}<a href={tempo.url} target="_blank" rel="noopener noreferrer">約{tempo.value} BPM</a></span>
                 ))}との表記もあります。拍の数え方や計測方法などによって数値が異なる場合があります。</p>
               )}
               <p className="source-caveat">{page.sourceCaveat}</p>
-              <p className="source-caveat">BPMは資料の小数を四捨五入して表示しています。</p>
+              {!tempoMissing && <p className="source-caveat">BPMは資料の小数を四捨五入して表示しています。</p>}
             </div>
           </details>
 

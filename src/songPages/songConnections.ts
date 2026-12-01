@@ -60,6 +60,7 @@ export const officialVideos: Readonly<Record<string, string>> = {
   'make-me-wonder': 'https://www.youtube.com/watch?v=LU7xD_yx43c',
   elderflower: 'https://www.youtube.com/watch?v=upLTD7DFtng',
   stardust: 'https://www.youtube.com/watch?v=O4fFTWQzXVE',
+  evergreen: 'https://www.youtube.com/watch?v=wGbzuPMRGGU',
   'yuugure-zoi': 'https://www.youtube.com/watch?v=Qi_n6KHDklU',
   'yuki-seku-asa': 'https://www.youtube.com/watch?v=3MPrtzPA-t8',
   'parade-indies': 'https://www.youtube.com/watch?v=a5l03rLNox8',
@@ -120,7 +121,7 @@ export const youtubeExternalOnlySongs: ReadonlySet<string> = new Set([
   'laughter-song', 'universe-song', 'lost-in-my-room', 'natsumoyou-no-neko', 'choral-a-song',
   'hagan-song', 'finder-song', 'get-back-to-jinsei', 'catchball-song', 'nichijou-song',
   'dakuten-song', 'anarchy-song', 'uramitsurami-kiwami', 'chessboard-song', 'b-side-blues',
-  'fifty-percent', 'sanitizer', 'make-me-wonder', 'elderflower', 'stardust',
+  'fifty-percent', 'sanitizer', 'make-me-wonder', 'elderflower', 'stardust', 'evergreen',
 ]);
 
 export function officialVideoId(songId: string): string | null {
@@ -131,6 +132,7 @@ export function officialVideoId(songId: string): string | null {
 export function officialVideoDescription(songId: string): string | null {
   if (songId === 'bad-for-me') return 'ライブ音源';
   if (songId === 'finder-song') return 'TV SPOT';
+  if (songId === 'evergreen') return 'Pokémon Special Music Video';
   return null;
 }
 

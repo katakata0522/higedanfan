@@ -18,13 +18,13 @@ import { CSP_MARKER, escapeHtml, INITIAL_PAINT_STYLE, serializeJsonLd } from './
 interface SongFactRow {
   recording: string;
   release: string;
-  seconds: number;
-  low: string;
-  chest: string;
+  seconds: number | null;
+  low: string | null;
+  chest: string | null;
   falsetto: string | null;
-  tempo: number;
+  tempo: number | null;
   album: string;
-  style: string;
+  style: string | null;
 }
 
 function buildCornerBody(
@@ -42,8 +42,16 @@ function buildCornerBody(
       .map((entry) => {
         const fact = evidence[entry.id];
         if (!fact) return '';
-        const tempoText = isTempoUnderReview(entry.id) ? 'テンポ調査中' : `BPM ${formatSongBpm(entry.id, fact.tempo)}`;
-        return `<li><a href="/higedanfan/songs/${escapeHtml(entry.id)}/">${escapeHtml(fact.recording)}</a>（${escapeHtml(formatAlbumDisplayName(fact.album))}・${formatDuration(fact.seconds)}・${tempoText}・地声 ${escapeHtml(fact.low)}〜${escapeHtml(fact.chest)}・裏声最高 ${escapeHtml(fact.falsetto ?? '—')}・配信 ${escapeHtml(fact.release)}）</li>`;
+        const tempoText = fact.tempo === null
+          ? 'テンポ -'
+          : isTempoUnderReview(entry.id)
+            ? 'テンポ調査中'
+            : `BPM ${formatSongBpm(entry.id, fact.tempo)}`;
+        const rangeText = fact.low && fact.chest
+          ? `地声 ${escapeHtml(fact.low)}〜${escapeHtml(fact.chest)}・裏声最高 ${escapeHtml(fact.falsetto ?? '—')}`
+          : '地声 -・裏声最高 -';
+        const releaseLabel = fact.seconds === null ? '配信予定' : '配信';
+        return `<li><a href="/higedanfan/songs/${escapeHtml(entry.id)}/">${escapeHtml(fact.recording)}</a>（${escapeHtml(formatAlbumDisplayName(fact.album))}・${formatDuration(fact.seconds)}・${tempoText}・${rangeText}・${releaseLabel} ${escapeHtml(fact.release)}）</li>`;
       })
       .join('\n');
     const announcements = songAnnouncements.map(({ title, facts }) => {

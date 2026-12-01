@@ -82,6 +82,7 @@ for (const credit of songwriterCredits) {
 for (const entry of catalogEntries) {
   if (creditBySong.has(entry.id)) continue;
   const fact = songEvidence[entry.id];
+  if (!fact.apple) continue;
   const fallback: Credit = { name: '藤原聡', source: fact.apple };
   for (const key of [entry.id, entry.title, fact.recording]) {
     if (key && !creditBySong.has(key)) {

@@ -23,8 +23,20 @@ function renderCatalog() {
     const duration = formatDuration(f.seconds);
     const title = '<strong>'+escape(f.recording)+'</strong>';
     const songLink = publishedSongPageIds.has(id) ? '<a href="/higedanfan/songs/'+encodeURIComponent(id)+'/">'+title+'</a>' : title;
-    return '<li>'+songLink+' ／ '+escape(f.style)+' ／ '+duration+' ／ '+formatSongBpm(id, f.tempo)+(isTempoUnderReview(id) ? '' : ' BPM')+' ／ 地声 '+escape(f.low)+'～'+escape(f.chest)+' ／ 裏声最高 '+escape(f.falsetto || '—')+
-      ' ／ 配信日 '+escape(f.release)+' <a href="'+safeHttpsHref(f.apple)+'" rel="noopener noreferrer">Apple Music</a> · <a href="'+safeHttpsHref(f.rangeSource)+'" rel="noopener noreferrer">音域の参照元</a> · <a href="'+safeHttpsHref(f.styleSource)+'" rel="noopener noreferrer">曲調</a> · <a href="'+safeHttpsHref(f.tempoSource)+'" rel="noopener noreferrer">テンポ</a></li>';
+    const styleText = f.style ? escape(f.style) : '-';
+    const bpmText = formatSongBpm(id, f.tempo) + (f.tempo === null || isTempoUnderReview(id) ? '' : ' BPM');
+    const rangeText = f.low && f.chest
+      ? '地声 '+escape(f.low)+'～'+escape(f.chest)+' ／ 裏声最高 '+escape(f.falsetto || '—')
+      : '地声 - ／ 裏声最高 -';
+    const links = [
+      f.apple && '<a href="'+safeHttpsHref(f.apple)+'" rel="noopener noreferrer">Apple Music</a>',
+      !f.apple && f.cdSource && '<a href="'+safeHttpsHref(f.cdSource)+'" rel="noopener noreferrer">公式案内</a>',
+      f.rangeSource && '<a href="'+safeHttpsHref(f.rangeSource)+'" rel="noopener noreferrer">音域の参照元</a>',
+      f.styleSource && '<a href="'+safeHttpsHref(f.styleSource)+'" rel="noopener noreferrer">'+(f.style ? '曲調' : 'ニュース')+'</a>',
+      f.tempoSource && '<a href="'+safeHttpsHref(f.tempoSource)+'" rel="noopener noreferrer">テンポ</a>',
+    ].filter(Boolean).join(' · ');
+    return '<li>'+songLink+' ／ '+styleText+' ／ '+duration+' ／ '+bpmText+' ／ '+rangeText+
+      ' ／ '+(f.apple ? '配信日 ' : '配信予定 ')+escape(f.release)+(links ? ' '+links : '')+'</li>';
   }).join('\n');
   return cachedCatalogHtml;
 }

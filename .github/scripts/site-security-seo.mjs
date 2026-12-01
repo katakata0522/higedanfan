@@ -70,7 +70,11 @@ export async function verifyStaticSeo(browser, root, ids, onlyCorners) {
         assert.equal(await page.locator('meta[name="twitter:description"]').getAttribute('content'), description);
         const recording = jsonLdScripts.flatMap(block => JSON.parse(block.text)['@graph'] ?? [])
           .find(node => node['@type'] === 'MusicRecording');
-        assert.ok(recording?.lyricist?.length > 0 && recording?.composer?.length > 0, `${id}: JSON-LDの作詞・作曲が欠落しています`);
+        if (songEvidence[id].apple) {
+          assert.ok(recording?.lyricist?.length > 0 && recording?.composer?.length > 0, `${id}: JSON-LDの作詞・作曲が欠落しています`);
+        } else {
+          assert.equal(recording?.lyricist, undefined, `${id}: 未公開の作詞をJSON-LDに出力しています`);
+        }
         assert.match(recording?.datePublished ?? '', /^\d{4}-\d{2}-\d{2}$/, `${id}: JSON-LDのdatePublishedが不正です`);
         const related = await page.locator('a[href^="/higedanfan/songs/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
         assert.ok(related.length > 0, `${id}: 次の曲へのリンクがありません`);

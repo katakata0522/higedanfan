@@ -189,12 +189,13 @@ test('calculateSetlistStats computes duration, BPM, key changes, and encore coun
   assert.equal(mixedStats.vibeTitle, '緩急のあるバランス型');
 });
 
-test('調査中のテンポは曲一覧の末尾に置き、マイセトリの平均から除く', () => {
+test('調査中・未公開のテンポは曲一覧の末尾に置き、マイセトリの平均から除く', () => {
   const pendingIds = ['same-blue', 'lady-song', 'travelers-outro', 'editorial-title-track', 'natsumoyou-no-neko', 'knit-no-boushi', 'elderflower'];
   assert.deepEqual(HIGEDAN_SONGS.filter(song => isTempoUnderReview(song.id)).map(song => song.id).sort(), [...pendingIds].sort());
+  const tailCount = HIGEDAN_SONGS.filter(song => isTempoUnderReview(song.id) || song.bpm === null).length;
   const sorted = filterAndSortDiscography(HIGEDAN_SONGS, { era: 'all', sound: 'all', searchQuery: '', sortBy: 'bpm' });
-  assert.ok(sorted.slice(0, -pendingIds.length).every(song => !isTempoUnderReview(song.id)));
-  assert.ok(sorted.slice(-pendingIds.length).every(song => isTempoUnderReview(song.id)));
+  assert.ok(sorted.slice(0, -tailCount).every(song => !isTempoUnderReview(song.id) && song.bpm !== null));
+  assert.ok(sorted.slice(-tailCount).every(song => isTempoUnderReview(song.id) || song.bpm === null));
 
   const mixed = calculateSetlistStats([
     { songId: 'same-blue', isEncore: false },
@@ -205,6 +206,10 @@ test('調査中のテンポは曲一覧の末尾に置き、マイセトリの�
   const pendingOnly = calculateSetlistStats([{ songId: 'same-blue', isEncore: false }], HIGEDAN_SONGS);
   assert.equal(pendingOnly.avgBpm, null);
   assert.equal(pendingOnly.unconfirmedBpmCount, 1);
+  const tempoUnknownOnly = calculateSetlistStats([{ songId: 'evergreen', isEncore: false }], HIGEDAN_SONGS);
+  assert.equal(tempoUnknownOnly.avgBpm, null);
+  assert.equal(tempoUnknownOnly.unconfirmedBpmCount, 1);
+  assert.equal(tempoUnknownOnly.formattedDuration, '5分50秒');
   assert.equal(calculateSetlistStats([], HIGEDAN_SONGS).avgBpm, null);
 });
 
@@ -266,17 +271,47 @@ test('normalizeSetlistOrder keeps main tracks before encore tracks and deduplica
   assert.equal(formatDateDot(new Date('2026-11-05T12:00:00Z')), '2026.11.05');
 });
 
-test('filterAndSortDiscography supports all 90 verified songs, album/EP filtering, album_track_order, guide_order, release_oldest, highest_note, vocal_span, and sortTourArchives orders tours chronologically', () => {
-  assert.equal(HIGEDAN_SONGS.length, 90);
+test('filterAndSortDiscography supports all 91 songs (including pre-release hyphen fields), album/EP filtering, album_track_order, guide_order, release_oldest, highest_note, vocal_span, and sortTourArchives orders tours chronologically', () => {
+  assert.equal(HIGEDAN_SONGS.length, 91);
   assert.deepEqual(new Set(HIGEDAN_SONGS.map(song => song.id)), publishedSongPageIds);
 
   for (const song of HIGEDAN_SONGS) {
     assert.ok(song.vocalRange.lowestNote.length > 0);
     assert.ok(song.vocalRange.highestChestNote.length > 0);
     const f = songEvidence[song.id as keyof typeof songEvidence];
-    for (const u of [f.apple,f.rangeSource,f.styleSource,f.tempoSource]) assert.ok(new URL(u).protocol === 'https:');
-    assert.ok(f.apple.includes('?i=') && f.seconds > 60 && f.tempo > 0);
-    assert.equal(song.vocalRange.rangeSpanSemitones, Math.max(pitchNumber(f.chest),f.falsetto ? pitchNumber(f.falsetto) : 0)-pitchNumber(f.low));
+    if (!f.apple) {
+      assert.equal(f.seconds, null);
+      assert.equal(f.tempo, null);
+      assert.equal(f.low, null);
+      assert.equal(f.chest, null);
+      assert.equal(formatDuration(song.durationSec), '-');
+      assert.equal(song.vocalRange.lowestNote, '-');
+      assert.equal(song.vocalRange.highestChestNote, '-');
+      assert.equal(song.vocalRange.highestFalsettoNote, '-');
+      assert.ok(new URL(f.cdSource).protocol === 'https:');
+    } else {
+      for (const u of [f.apple, f.styleSource]) {
+        assert.ok(u && new URL(u).protocol === 'https:');
+      }
+      if (f.rangeSource !== null) {
+        assert.ok(f.rangeSource && new URL(f.rangeSource).protocol === 'https:');
+      } else {
+        assert.equal(song.id, 'evergreen');
+      }
+      if (f.tempo !== null) {
+        assert.ok(f.tempo > 0);
+        assert.ok(f.tempoSource && new URL(f.tempoSource).protocol === 'https:');
+      } else {
+        assert.equal(song.id, 'evergreen');
+        assert.equal(f.tempoSource, null);
+      }
+      assert.ok(f.apple.includes('?i=') && f.seconds !== null && f.seconds > 60);
+      assert.ok(f.low && f.chest);
+      assert.equal(
+        song.vocalRange.rangeSpanSemitones,
+        Math.max(pitchNumber(f.chest), f.falsetto ? pitchNumber(f.falsetto) : 0) - pitchNumber(f.low),
+      );
+    }
   }
 
   const byHighestNote = filterAndSortDiscography(HIGEDAN_SONGS, {
@@ -286,9 +321,10 @@ test('filterAndSortDiscography supports all 90 verified songs, album/EP filterin
     sortBy: 'highest_note',
   });
   assert.equal(byHighestNote[0].vocalRange.chestSemitoneScore, 76); // hiE (E5)
+  assert.equal(byHighestNote[byHighestNote.length - 1].vocalRange.chestSemitoneScore, 67); // mid2G (G4)
   assert.ok(
-    byHighestNote[0].vocalRange.chestSemitoneScore >=
-      byHighestNote[byHighestNote.length - 1].vocalRange.chestSemitoneScore
+    (byHighestNote[0].vocalRange.chestSemitoneScore ?? 0) >=
+      (byHighestNote[byHighestNote.length - 1].vocalRange.chestSemitoneScore ?? 0)
   );
 
   const byOldest = filterAndSortDiscography(HIGEDAN_SONGS, {
@@ -447,7 +483,7 @@ test('filterAndSortDiscography supports all 90 verified songs, album/EP filterin
   }
 });
 
-test('all 90 setlist entries and encore assignments survive validation', () => {
+test('all 91 setlist entries and encore assignments survive validation', () => {
   const all = HIGEDAN_SONGS.map((s,i)=>({songId:s.id,isEncore:i>=70}));
   assert.deepEqual(sanitizeSetlistEntries(all,new Set(all.map(s=>s.songId))),all);
   assert.equal(pitchNumber('mid1A#'),46);
@@ -496,8 +532,22 @@ test('formats shifted MIDI pitches and evaluates karaoke key-shift voice range',
   assert.equal(formatShortMidiPitch(pitchNumber('mid2G#')), 'mid2G#');
   assert.equal(formatShortMidiPitch(pitchNumber('hiC')), 'hiC');
 
-  const pretenderChest = pitchNumber(songEvidence['pretender'].chest);
+  const pretenderChestRaw = songEvidence['pretender'].chest;
+  assert.ok(pretenderChestRaw);
+  const pretenderChest = pitchNumber(pretenderChestRaw);
   assert.equal(fitsVoiceRange(songEvidence['pretender'], undefined, pretenderChest, 0), true);
   assert.equal(fitsVoiceRange(songEvidence['pretender'], undefined, pretenderChest - 1, 0), false);
   assert.equal(fitsVoiceRange(songEvidence['pretender'], undefined, pretenderChest - 1, -1), true);
+  assert.equal(fitsVoiceRange(songEvidence['evergreen'], undefined, pitchNumber('hiD'), 0), false);
+  assert.equal(fitsVoiceRange(songEvidence['evergreen'], pitchNumber('mid1E'), pitchNumber('hiD#'), 0), true);
+  assert.equal(fitsVoiceRange(songEvidence['evergreen'], pitchNumber('mid1F'), pitchNumber('hiD#'), 0), false);
+
+  const evergreenSearch = filterAndSortDiscography(HIGEDAN_SONGS, {
+    era: 'all',
+    sound: 'all',
+    searchQuery: 'ポケモン',
+    sortBy: 'guide_order',
+  });
+  assert.equal(evergreenSearch[0]?.id, 'evergreen');
+  assert.equal(getSongwriterCredit({ id: 'evergreen', title: 'エバーグリーン' }), '作詞・作曲：藤原聡');
 });

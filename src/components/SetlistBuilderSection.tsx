@@ -569,8 +569,8 @@ export const SetlistBuilderSection: React.FC<SetlistBuilderSectionProps> = ({
         <div className="rounded-lg border border-[#E6E1D6] bg-white p-2" aria-label="追加できる代表曲">
           <p className="px-2 py-1 text-xs font-bold text-[#57534E]">
             {initialSuggestedSongs.length
-              ? '文字を入力して掲載90曲から検索（未入力時はまだ入っていない代表曲を表示中）'
-              : '掲載90曲がすでにセットリストに追加されています。'}
+              ? '文字を入力して掲載91曲から検索（未入力時はまだ入っていない代表曲を表示中）'
+              : '掲載91曲がすでにセットリストに追加されています。'}
           </p>
           {initialSuggestedSongs.length > 0 && (
             <div className="max-h-60 overflow-y-auto">

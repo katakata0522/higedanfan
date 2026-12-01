@@ -230,8 +230,8 @@ export const DiscographySection: React.FC<DiscographySectionProps> = ({
             className="font-note-serif text-xl sm:text-2xl font-bold tracking-[.04em] text-[#253331]"
           >
             {activeSubView === 'vocal_range'
-              ? <>掲載90曲の<wbr />音域・発売日一覧</>
-              : '楽曲ガイド（掲載90曲）'}
+              ? <>掲載91曲の<wbr />音域・発売日一覧</>
+              : '楽曲ガイド（掲載91曲）'}
           </h1>
 
           <div className="flex flex-wrap items-center gap-1 rounded-full border border-[#dfd7c7] bg-[#fffdf8] p-1 max-w-full">
@@ -346,7 +346,7 @@ export const DiscographySection: React.FC<DiscographySectionProps> = ({
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs text-[#57534E]">
                                 <span className="min-w-0 wrap-anywhere">{albumBadgeText}</span>
-                                <span>配信日 {song.releaseDate}</span>
+                                <span>{song.isUnreleased ? '配信予定' : '配信日'} {song.releaseDate}</span>
                               </div>
                               <h2
                                 ref={song.id === restored?.originSongId ? (el) => { originSongRef.current = el; } : undefined}
@@ -365,10 +365,10 @@ export const DiscographySection: React.FC<DiscographySectionProps> = ({
                             </p>)}
 
                           <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 rounded-lg border border-[#ebe2d2] bg-[#faf6eb] px-3 py-2.5 text-sm tabular-nums">
-                            <div><dt className="text-xs text-[#57534E]">地声最低</dt><dd>{song.vocalRange.lowestNote}</dd></div>
-                            <div><dt className="text-xs text-[#57534E]">地声最高</dt><dd>{song.vocalRange.highestChestNote}</dd></div>
-                            <div><dt className="text-xs text-[#57534E]">裏声最高</dt><dd className={song.vocalRange.highestFalsettoNote === '—' ? 'text-[#68625C]' : ''}>{song.vocalRange.highestFalsettoNote}</dd></div>
-                            <div><dt className="text-xs text-[#57534E]">テンポ</dt><dd>{bpm}{bpm !== '調査中' && ' BPM'}</dd></div>
+                            <div><dt className="text-xs text-[#57534E]">地声最低</dt><dd className={song.vocalRange.lowestNote === '-' ? 'text-[#68625C]' : ''}>{song.vocalRange.lowestNote}</dd></div>
+                            <div><dt className="text-xs text-[#57534E]">地声最高</dt><dd className={song.vocalRange.highestChestNote === '-' ? 'text-[#68625C]' : ''}>{song.vocalRange.highestChestNote}</dd></div>
+                            <div><dt className="text-xs text-[#57534E]">裏声最高</dt><dd className={song.vocalRange.highestFalsettoNote === '—' || song.vocalRange.highestFalsettoNote === '-' ? 'text-[#68625C]' : ''}>{song.vocalRange.highestFalsettoNote}</dd></div>
+                            <div><dt className="text-xs text-[#57534E]">テンポ</dt><dd className={bpm === '-' ? 'text-[#68625C]' : ''}>{bpm}{bpm !== '調査中' && bpm !== '-' && ' BPM'}</dd></div>
                           </dl>
                         </div>
 
@@ -468,7 +468,7 @@ export const DiscographySection: React.FC<DiscographySectionProps> = ({
 
                 <details className="mt-6 notebook-paper rounded-xl p-3.5 text-xs text-[#57534E]">
                   <summary className="cursor-pointer font-bold text-[#253331]">掲載楽曲の範囲について</summary>
-                  <p className="mt-2 leading-relaxed">2015年から2026年4月「スターダスト」までに発表された楽曲から90曲を紹介しています。インスト曲と同じ曲の別バージョンは掲載対象を絞っています。</p>
+                  <p className="mt-2 leading-relaxed">2015年から2026年12月配信「エバーグリーン」までに発表された楽曲から91曲を紹介しています。インスト曲と同じ曲の別バージョンは掲載対象を絞っています。</p>
                 </details>
               </>
             )}

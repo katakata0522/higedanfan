@@ -123,7 +123,7 @@ type PosterRow =
       kind: 'track';
       badge: string;
       title: string;
-      durationSec: number;
+      durationSec: number | null;
       isEncore: boolean;
       badgeOffset: number;
     };

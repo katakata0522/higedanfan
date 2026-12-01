@@ -41,7 +41,7 @@ test('splitQuoteLinePhrases groups trailing punctuation with the preceding token
   }
 });
 
-test('splitCreditChunks splits all 90 song credits before the lyricist note without trailing より', () => {
+test('splitCreditChunks splits all 91 song credits before the lyricist note without trailing より', () => {
   for (const [id, entry] of Object.entries(editorialArticles)) {
     assert.ok(entry.featureCredit, `${id} is missing featureCredit`);
     assert.doesNotMatch(entry.featureCredit, /より$/, `${id} still ends with より`);

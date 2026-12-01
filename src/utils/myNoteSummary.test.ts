@@ -356,11 +356,11 @@ test('buildMyNoteRank scales through all 15 tiers and unlocks 115th stamp at com
     { songId: 'rowan-song', isEncore: false },
     { songId: 'tabi-wa-michizure', isEncore: false },
     { songId: 'filament-song', isEncore: false },
-    ...HIGEDAN_SONGS.filter((s) => s.vocalRange.chestSemitoneScore >= 74 && !encoreIds.has(s.id)).slice(0, 6).map((s) => ({ songId: s.id, isEncore: false })),
+    ...HIGEDAN_SONGS.filter((s) => (s.vocalRange.chestSemitoneScore ?? 0) >= 74 && !encoreIds.has(s.id)).slice(0, 6).map((s) => ({ songId: s.id, isEncore: false })),
     ...HIGEDAN_SONGS.filter((s) => s.sound === 'brass_funk' && !encoreIds.has(s.id)).slice(0, 3).map((s) => ({ songId: s.id, isEncore: false })),
     ...HIGEDAN_SONGS.filter((s) => s.sound === 'piano_pop' && !encoreIds.has(s.id)).slice(0, 3).map((s) => ({ songId: s.id, isEncore: false })),
     ...HIGEDAN_SONGS.filter((s) => s.sound === 'emotional_ballad' && !encoreIds.has(s.id)).slice(0, 4).map((s) => ({ songId: s.id, isEncore: false })),
-    ...HIGEDAN_SONGS.filter((s) => s.bpm >= 150 && !encoreIds.has(s.id)).slice(0, 8).map((s) => ({ songId: s.id, isEncore: false })),
+    ...HIGEDAN_SONGS.filter((s) => (s.bpm ?? 0) >= 150 && !encoreIds.has(s.id)).slice(0, 8).map((s) => ({ songId: s.id, isEncore: false })),
     ...['indies_escaparade', 'traveler', 'editorial', 'rejoice', 'latest_2025_2026'].map((era) => ({
       songId: HIGEDAN_SONGS.find((s) => s.era === era && !encoreIds.has(s.id))!.id,
       isEncore: false,
@@ -376,7 +376,7 @@ test('buildMyNoteRank scales through all 15 tiers and unlocks 115th stamp at com
     { songId: 'shukumei', isEncore: true },
   ];
   // Build one dedicated upper-beat list too so average BPM >= 130
-  const upperList = HIGEDAN_SONGS.filter((s) => s.bpm >= 145).slice(0, 6).map((s) => ({ songId: s.id, isEncore: false }));
+  const upperList = HIGEDAN_SONGS.filter((s) => (s.bpm ?? 0) >= 145).slice(0, 6).map((s) => ({ songId: s.id, isEncore: false }));
 
   const maxedStamps = buildMyNoteStamps({
     noteOpened: true,
