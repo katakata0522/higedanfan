@@ -31,18 +31,23 @@ export function mergeSongEditorial(
       ? { ...original, url: aliasedUrl }
       : original;
     const duplicate = aliasedUrl ? sourceIndices.get(aliasedUrl) : undefined;
+    const purposeParts = source.purpose.split('・').filter(Boolean);
     if (duplicate === undefined) {
       if (aliasedUrl) {
         sourceIndices.set(aliasedUrl, sources.length);
-        sourcePurposes.set(aliasedUrl, new Set([source.purpose]));
+        sourcePurposes.set(aliasedUrl, new Set(purposeParts));
       }
       sources.push(source);
-    } else if (aliasedUrl && !sourcePurposes.get(aliasedUrl)?.has(source.purpose)) {
-      sourcePurposes.get(aliasedUrl)?.add(source.purpose);
-      sources[duplicate] = {
-        ...sources[duplicate],
-        purpose: `${sources[duplicate].purpose}・${source.purpose}`,
-      };
+    } else if (aliasedUrl) {
+      const seen = sourcePurposes.get(aliasedUrl);
+      const addedParts = seen ? purposeParts.filter(part => !seen.has(part)) : [];
+      if (addedParts.length > 0 && seen) {
+        for (const part of addedParts) seen.add(part);
+        sources[duplicate] = {
+          ...sources[duplicate],
+          purpose: `${sources[duplicate].purpose}・${addedParts.join('・')}`,
+        };
+      }
     }
   }
   return {

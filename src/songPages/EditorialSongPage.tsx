@@ -42,6 +42,10 @@ const base = import.meta.env.BASE_URL;
 export function EditorialSongPage({ page }: { page: EditorialSongPageData }) {
   const song = HIGEDAN_SONGS.find(item => item.id === page.id)!;
   const fact = songEvidence[page.id as keyof typeof songEvidence];
+  const albumDisplayName = formatAlbumDisplayName(fact.album);
+  const singleSuffix = '（配信シングル）';
+  const hasSingleSuffix = albumDisplayName.endsWith(singleSuffix);
+  const albumBaseName = hasSingleSuffix ? albumDisplayName.slice(0, -singleSuffix.length) : albumDisplayName;
   const appleArtwork = songAppleArtwork[page.id];
   const streaming = songStreamingLinks[page.id];
   const preRelease = songPreReleaseLinks[page.id];
@@ -320,7 +324,9 @@ export function EditorialSongPage({ page }: { page: EditorialSongPageData }) {
             </figure>
             <div className="hero-content">
               <h1 id="song-title">{song.title}</h1>
-              <p className="recording">収録作品：<span>{formatAlbumDisplayName(fact.album)}</span></p>
+              <p className="recording">
+                収録作品：<span>{albumBaseName}{hasSingleSuffix && <span className="recording-suffix">{singleSuffix}</span>}</span>
+              </p>
 
               <dl className="song-facts">
                 <div className={fact.seconds === null ? 'fact-item fact-item--missing' : 'fact-item'}><dt>演奏時間</dt><dd>{formatDuration(fact.seconds)}</dd></div>

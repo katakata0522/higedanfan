@@ -83,3 +83,17 @@ test('115man-kilo sources deduplicate vocal-range links, drop style summary, con
   assert.ok(movieTieUp);
   assert.equal(movieTieUp.label, 'タイアップ');
 });
+
+test('evergreen sources merge shared official news URL without repeating 配信日', async () => {
+  const { loadSongEditorial } = await import('./loadSongEditorial');
+  const evergreenEditorial = await loadSongEditorial('evergreen');
+  assert.ok(evergreenEditorial);
+  const { mergeSongEditorial } = await import('./mergeSongEditorial');
+  const page = mergeSongEditorial(autoSongPage('evergreen'), evergreenEditorial);
+  const officialNews = page.sources.find(source => source.url === 'https://higedan.com/news/detail/101753');
+  assert.ok(officialNews);
+  assert.equal(
+    officialNews.purpose,
+    '配信日・MV公開・キャンペーン案内・収録作品・ポケモン30周年『ポケモンとつづく』Pokémon Special Music Video楽曲',
+  );
+});
