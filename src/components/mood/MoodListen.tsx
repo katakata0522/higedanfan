@@ -90,6 +90,7 @@ export function MoodListen({ song, lazyFacade = false }: { song: SongItem; lazyF
           <a href={officialVideos[song.id]} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[28px] items-center gap-1 py-0.5 text-xs font-bold text-[#1E3A5F] underline underline-offset-2">
             YouTubeで開く <ExternalLink aria-hidden="true" className="h-3 w-3" />
           </a>
+          {description && <p className="text-xs text-[#57534E]">{description}</p>}
         </>
       ) : (
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-[#1E3A5F]">

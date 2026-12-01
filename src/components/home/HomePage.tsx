@@ -173,7 +173,7 @@ export function HomePage({ songs, onSelectTab }: HomePageProps) {
               <Mic2 aria-hidden="true" className="h-4 w-4 shrink-0 text-[#1d5a7a]" />
               <span className="min-w-0">
                 <span className="block font-note-serif text-sm font-bold text-[#253331]">
-                  掲載90曲の音域・発売日一覧
+                  掲載91曲の音域・発売日一覧
                 </span>
                 <span className="block text-[11px] text-[#57534E]">
                   カラオケ選曲の目安に、最高音／最低音・BPM・発売日を比較

@@ -69,8 +69,8 @@ function getSongSearchIndex(song: SongItem): CachedSongSearchIndex {
   const contextKeysList = contexts.map(contextKeys);
   const searchable = titles.concat(
     contextKeysList.flat(),
-    normalizeJaSearchKey(song.musicalHighlight),
-    normalizeJaSearchKey(song.linerNotes),
+    song.musicalHighlight !== '-' ? normalizeJaSearchKey(song.musicalHighlight) : '',
+    song.linerNotes !== '-' ? normalizeJaSearchKey(song.linerNotes) : '',
   );
   const index = { titles, contexts, contextKeysList, searchable };
   songSearchCache.set(song, index);

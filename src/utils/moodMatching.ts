@@ -52,8 +52,8 @@ export interface MoodCriteria {
   length?: LengthPreference;
 }
 
-export function matchesLength(durationSec: number, preference: LengthPreference): boolean {
-  if (!Number.isFinite(durationSec) || durationSec <= 0) return false;
+export function matchesLength(durationSec: number | null, preference: LengthPreference): boolean {
+  if (durationSec === null || !Number.isFinite(durationSec) || durationSec <= 0) return false;
   if (preference === 'under4') return durationSec < 240;
   if (preference === 'fourToFive') return durationSec >= 240 && durationSec < 300;
   if (preference === 'fivePlus') return durationSec >= 300;
@@ -71,21 +71,22 @@ export function matchesEra(song: SongItem, preference: EraPreference): boolean {
 
 // 音の感じ方を楽曲分類と勢いの両方から捉える。ひとつのジャンルだけに限定しない。
 function soundPreferencePoints(song: SongItem, preference: MoodSoundPreference): number {
+  const bpm = song.bpm ?? 110;
   switch (preference) {
     case 'rhythm':
       return (
         song.energyLevel * 3 +
         (song.sound === 'brass_funk' ? 3 : 0) +
-        (song.sound === 'emotional_ballad' && song.bpm < 95 ? -6 : 0)
+        (song.sound === 'emotional_ballad' && bpm < 95 ? -6 : 0)
       );
     case 'gentle':
       return (
         (11 - song.energyLevel) * 3 +
         (song.sound === 'emotional_ballad'
-          ? song.bpm < 80
+          ? bpm < 80
             ? 12
             : 9
-          : song.sound === 'piano_pop' && song.bpm < 115
+          : song.sound === 'piano_pop' && bpm < 115
             ? 4
             : 0)
       );
@@ -172,6 +173,9 @@ function formatMoodMatchExplanation(song: SongItem, matched: readonly string[]):
   const reason = matched.length
     ? `${matched.join('・')}にぴったり重なる一曲です。`
     : '選んだ時期や長さの中で、今の気分に近い候補を選びました。';
+  if (!song.musicalHighlight || song.musicalHighlight === '-') {
+    return reason;
+  }
   const styleNote = GENRE_STYLE_LABELS.test(song.musicalHighlight)
     ? `「${song.musicalHighlight}」の曲調で楽しめる一曲です。`
     : `この曲の聴きどころは「${song.musicalHighlight}」。`;
@@ -213,7 +217,7 @@ function buildMatchBreakdownFromFlags(
       ? 85
       : 76;
 
-  const tempoParameter = Math.min(100, Math.max(35, Math.round(((song.bpm - 75) / 95) * 100)));
+  const tempoParameter = Math.min(100, Math.max(35, Math.round((((song.bpm ?? 110) - 75) / 95) * 100)));
   const liveEnergyParameter = Math.min(100, Math.max(40, song.energyLevel * 10));
   const lyricDepthParameter = song.moods.includes('deep_lyric')
     ? 95
@@ -263,7 +267,9 @@ export function scoreSongsByMood(
       matchScore: Math.min(99, rawPoints),
       matchReasons: evalResult.reasons,
       moodMatchExplanation: formatMoodMatchExplanation(song, evalResult.reasons),
-      soundAnalysisReason: `曲調の特徴：${song.musicalHighlight}`,
+      soundAnalysisReason: song.musicalHighlight && song.musicalHighlight !== '-'
+        ? `曲調の特徴：${song.musicalHighlight}`
+        : `サウンドの傾向：${SOUND_LABELS[song.sound]}`,
       matchBreakdown: buildMatchBreakdownFromFlags(
         song,
         criteria,
@@ -298,10 +304,12 @@ function tieOrder(songId: string, criteria: MoodCriteria): number {
   return (hash ^ (hash >>> 16)) >>> 0;
 }
 
-/** 時期と長さは希望された範囲を守り、その中から気分と音で選ぶ。 */
+/** 時期と長さは希望された範囲を守り、その中から気分と音で選ぶ（音源未公開曲は除外）。 */
 export function recommendSongsByMood(songs: SongItem[], criteria: MoodCriteria): ScoredSongMatch[] {
   return scoreSongsByMood(songs.filter(song =>
-    (!criteria.era || matchesEra(song, criteria.era))
+    !song.isUnreleased
+    && song.durationSec !== null
+    && (!criteria.era || matchesEra(song, criteria.era))
     && (!criteria.length || criteria.length === 'any' || matchesLength(song.durationSec, criteria.length))
   ), criteria);
 }
@@ -310,6 +318,9 @@ export function formatDiagnosisShareText(
   match: ScoredSongMatch,
   criteria: MoodCriteria
 ): string {
+  const styleText = match.song.musicalHighlight && match.song.musicalHighlight !== '-'
+    ? match.song.musicalHighlight
+    : SOUND_LABELS[match.song.sound];
   return [
     `【今日の1曲診断結果：『${match.song.title}』】`,
     `診断条件：${[
@@ -318,7 +329,7 @@ export function formatDiagnosisShareText(
       criteria.length && LENGTH_PREFERENCE_LABELS[criteria.length],
     ].filter(Boolean).join(' ／ ')}`,
     `理由：${match.moodMatchExplanation}`,
-    `曲調：${match.song.musicalHighlight}`,
+    `曲調：${styleText}`,
     '#115万キロのファンノート #Official髭男dism #今日の1曲診断',
   ].join('\n');
 }

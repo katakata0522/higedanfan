@@ -46,7 +46,7 @@ export function splitQuoteLinePhrases(line: string): string[] {
   return phrases;
 }
 
-const CREDIT_CHUNK_RE = /^(— Official髭男dism「.+」)(（作詞：.+）(?:より)?)$/;
+const CREDIT_CHUNK_RE = /^(— Official髭男dism「.+」)(（[^）]+）(?:より)?)$/;
 
 /**
  * 曲名部分と作詞クレジット部分の境界で分割する。

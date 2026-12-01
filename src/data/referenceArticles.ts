@@ -17,7 +17,7 @@ export interface ReferenceArticle {
   unavailable?: boolean;
 }
 
-export const REFERENCE_CHECKED_ON = '2026-11-24';
+export const REFERENCE_CHECKED_ON = '2026-11-25';
 export const REFERENCE_ARTICLES: readonly ReferenceArticle[] = [
   {
     "title": "【7/24 Digital Release / 7/31 CD Release】New Album 「Rejoice」",
@@ -2888,5 +2888,113 @@ export const REFERENCE_ARTICLES: readonly ReferenceArticle[] = [
     ],
     "referencedUrls": [],
     "note": "2017年4月23日 渋谷duo MUSIC EXCHANGE『「レポート」FREE LIVE』開催発表記事。"
+  },
+  {
+    "title": "【12/1リリース】New Digital Single「エバーグリーン」がポケモン30周年『ポケモンとつづく』Pokémon Special Music Video楽曲に決定！",
+    "publisher": "Official髭男dism",
+    "url": "https://higedan.com/news/detail/101753",
+    "kind": "news",
+    "date": "2026-11-24",
+    "dateKind": "published",
+    "relatedSongIds": [
+      "evergreen"
+    ],
+    "referencedUrls": [
+      "https://higedan.com/news/detail/101753"
+    ]
+  },
+  {
+    "title": "Official髭男dism、12月1日リリースの新曲「エバーグリーン」が、ポケモン30周年「ポケモンとつづく」Pokémon Special Music Video楽曲に決定！",
+    "publisher": "PONY CANYON NEWS",
+    "url": "https://news.ponycanyon.co.jp/2026/11/128163",
+    "kind": "news",
+    "date": "2026-11-24",
+    "dateKind": "published",
+    "relatedSongIds": [
+      "evergreen"
+    ],
+    "referencedUrls": []
+  },
+  {
+    "title": "Official髭男dism『エバーグリーン』",
+    "publisher": "Official髭男dism／ポニーキャニオン",
+    "url": "https://evergreen.ponycanyon.co.jp/",
+    "kind": "official",
+    "date": null,
+    "dateKind": "published",
+    "relatedSongIds": [
+      "evergreen"
+    ],
+    "referencedUrls": [
+      "https://evergreen.ponycanyon.co.jp/"
+    ]
+  },
+  {
+    "title": "Official髭男dism×ポケモン30周年、新曲「エバーグリーン」スペシャルMV公開",
+    "publisher": "音楽ナタリー",
+    "url": "https://natalie.mu/music/news/699389",
+    "kind": "news",
+    "date": "2026-11-24",
+    "dateKind": "published",
+    "relatedSongIds": [
+      "evergreen"
+    ],
+    "referencedUrls": []
+  },
+  {
+    "title": "Official髭男dism、Pokémon Special Music Video「エバーグリーン」公開！",
+    "publisher": "PONY CANYON NEWS",
+    "url": "https://news.ponycanyon.co.jp/2026/11/128432",
+    "kind": "news",
+    "date": "2026-11-30",
+    "dateKind": "published",
+    "relatedSongIds": [
+      "evergreen"
+    ],
+    "referencedUrls": [
+      "https://news.ponycanyon.co.jp/2026/11/128432"
+    ]
+  },
+  {
+    "title": "Official髭男dism×ポケモン30周年！スペシャルMVで描くポケモンと一緒に過ごす日々（コメントあり）",
+    "publisher": "音楽ナタリー",
+    "url": "https://natalie.mu/music/news/700420",
+    "kind": "news",
+    "date": "2026-11-30",
+    "dateKind": "published",
+    "relatedSongIds": [
+      "evergreen"
+    ],
+    "referencedUrls": [
+      "https://natalie.mu/music/news/700420"
+    ]
+  },
+  {
+    "title": "株式会社 BLUE RIGHTSがポケモン30周年記念Pokémon Special Music Video「エバーグリーン」をプロデュース",
+    "publisher": "PR TIMES",
+    "url": "https://prtimes.jp/main/html/rd/p/000000015.000141283.html",
+    "kind": "news",
+    "date": "2026-11-30",
+    "dateKind": "published",
+    "relatedSongIds": [
+      "evergreen"
+    ],
+    "referencedUrls": [
+      "https://prtimes.jp/main/html/rd/p/000000015.000141283.html"
+    ]
+  },
+  {
+    "title": "1億回再生「GOTCHA!」から6年 ポケモン特別MVの新作はヒゲダン×山田尚子",
+    "publisher": "MEDIAMIXI",
+    "url": "https://mediamixi.jp/news/19868/",
+    "kind": "news",
+    "date": "2026-11-27",
+    "dateKind": "published",
+    "relatedSongIds": [
+      "evergreen"
+    ],
+    "referencedUrls": [
+      "https://mediamixi.jp/news/19868/"
+    ]
   }
 ];

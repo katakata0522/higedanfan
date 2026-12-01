@@ -48,8 +48,8 @@ test('the added preferences produce different recommendations in the real catalo
   const short = scoreSongsByMood(HIGEDAN_SONGS, { ...originalCriteria, length: 'under4' })[0];
   const long = scoreSongsByMood(HIGEDAN_SONGS, { ...originalCriteria, length: 'fivePlus' })[0];
   assert.notEqual(short.song.id, long.song.id);
-  assert.ok(short.song.durationSec < 240);
-  assert.ok(long.song.durationSec >= 300);
+  assert.ok(short.song.durationSec !== null && short.song.durationSec < 240);
+  assert.ok(long.song.durationSec !== null && long.song.durationSec >= 300);
 });
 
 test('a nonmatching condition is never presented as a match', () => {
@@ -92,26 +92,27 @@ test('the sound choices distinguish a quiet song from an energetic one without f
   assert.equal(isSoundMatch(subtitle, 'rhythm'), false);
 });
 
-test('all answer combinations keep results distinct and give every song a chance to appear', () => {
+test('all answer combinations keep results distinct and give every released song a chance to appear', () => {
   const moods = ['push_back', 'heartbreak_night', 'euphoric_drive', 'deep_lyric'] as const;
   const situations = ['morning_commute', 'late_night_alone', 'live_warmup', 'weekend_walk'] as const;
   const sounds = ['rhythm', 'gentle', 'melody', 'powerful'] as const;
   const eras = ['any', 'early', 'middle', 'late', 'indies_escaparade', 'traveler', 'editorial', 'rejoice', 'latest_2025_2026'] as const;
   const lengths = ['any', 'under4', 'fourToFive', 'fivePlus'] as const;
   const seen = new Set<string>();
+  const releasedSongs = HIGEDAN_SONGS.filter(song => !song.isUnreleased);
   for (const mood of moods) for (const situation of situations) for (const sound of sounds)
     for (const era of eras) for (const length of lengths) {
       const criteria = { mood, situation, sound, era, length };
       const top = recommendSongsByMood(HIGEDAN_SONGS, criteria).slice(0, 3);
       assert.ok(top.length >= 2);
       assert.equal(new Set(top.map(match => match.song.id)).size, top.length);
-      assert.ok(top.every(({ song }) => matchesEra(song, era) && (length === 'any' || matchesLength(song.durationSec, length))));
+      assert.ok(top.every(({ song }) => !song.isUnreleased && matchesEra(song, era) && (length === 'any' || matchesLength(song.durationSec, length))));
       top.forEach(match => seen.add(match.song.id));
     }
-  assert.equal(seen.size, HIGEDAN_SONGS.length);
+  assert.equal(seen.size, releasedSongs.length);
   assert.deepEqual(recommendSongsByMood(HIGEDAN_SONGS, originalCriteria), recommendSongsByMood(HIGEDAN_SONGS, originalCriteria));
 
-  // Verify broad era buckets cover all 90 songs distinctly
+  // Verify broad era buckets cover all catalog songs distinctly
   const earlySongs = HIGEDAN_SONGS.filter(song => matchesEra(song, 'early'));
   const middleSongs = HIGEDAN_SONGS.filter(song => matchesEra(song, 'middle'));
   const lateSongs = HIGEDAN_SONGS.filter(song => matchesEra(song, 'late'));

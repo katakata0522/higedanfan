@@ -125,4 +125,11 @@ export const songTieUps: Partial<Record<keyof typeof recordings, SongItem['tieUp
   'stardust': [
     { text: "TBS系日曜劇場『GIFT』主題歌", source: "https://higedan.com/news/detail/101603", searchAliases: ['ギフト'] },
   ],
+  'evergreen': [
+    {
+      text: "ポケモン30周年『ポケモンとつづく』Pokémon Special Music Video楽曲",
+      source: "https://higedan.com/news/detail/101753",
+      searchAliases: ['ポケモン', 'ぽけもん', 'ポケモンとつづく', '山田尚子', 'MADHOUSE'],
+    },
+  ],
 };

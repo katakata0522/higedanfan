@@ -95,4 +95,12 @@ export const songStreamingLinks: Readonly<Record<string, SongStreamingLinksEntry
   "make-me-wonder": { spotifyUrl: "https://open.spotify.com/track/1bxebxaIDgkA7dghlvoXt5", amazonUrl: "https://music.amazon.co.jp/albums/B0G6HJRK9P?trackAsin=B0G6JC7LH9" },
   "elderflower": { spotifyUrl: "https://open.spotify.com/track/2QYaW8UQEae0GuMJrE7aeE", amazonUrl: "https://music.amazon.co.jp/albums/B0GRTJ7P2P?trackAsin=B0GRTLQ648" },
   "stardust": { spotifyUrl: "https://open.spotify.com/track/60Lst9oTXDsAPXvHKUrxpk", amazonUrl: "https://music.amazon.co.jp/albums/B0GTVK24YC?trackAsin=B0GTVN9PQJ" },
+  "evergreen": { spotifyUrl: "https://open.spotify.com/track/6eEGYbD3L0QtmcOetoNp2I", amazonUrl: "https://music.amazon.co.jp/albums/B0HRJ4BTZQ?trackAsin=B0HRJC46X4" },
 };
+
+export interface SongPreReleaseLinksEntry {
+  readonly preSaveUrl: string;
+  readonly specialSiteUrl?: string;
+}
+
+export const songPreReleaseLinks: Readonly<Record<string, SongPreReleaseLinksEntry>> = {};

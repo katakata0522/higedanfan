@@ -6,9 +6,9 @@ import { moodSongCopy } from './moodSongCopy';
 
 test('every song has its own introduction for the diagnosis result', () => {
   const descriptions = HIGEDAN_SONGS.map(song => moodResultCopy(song));
-  assert.equal(descriptions.length, 90);
-  assert.equal(new Set(descriptions.map(copy => copy.introduction)).size, 90);
-  assert.equal(new Set(descriptions.map(copy => copy.invitation)).size, 90);
+  assert.equal(descriptions.length, 91);
+  assert.equal(new Set(descriptions.map(copy => copy.introduction)).size, 91);
+  assert.equal(new Set(descriptions.map(copy => copy.invitation)).size, 91);
   assert.deepEqual(Object.keys(moodSongCopy).sort(), HIGEDAN_SONGS.map(song => song.id).sort());
   assert.ok(descriptions.every(copy => copy.feature && !copy.feature.includes('\n') && copy.introduction.length > 20 && copy.invitation));
   const pretender = HIGEDAN_SONGS.find(song => song.id === 'pretender');

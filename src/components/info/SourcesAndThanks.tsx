@@ -12,7 +12,7 @@ interface SourceGroup {
 const groups: SourceGroup[] = [
   {
     title: "歌の音域",
-    body: "90曲の音域を掲載するにあたり、73曲は「J-POP 音域の沼」、17曲は「音域データ！＠ウィキ」の音域調査データを参照しました。「ミックスナッツ」のように、最後のフェイク（歌詞のない歌い回し）を含めるかどうかで裏声の最高音が変わる曲もあります。",
+    body: "91曲の音域を掲載するにあたり、73曲は「J-POP 音域の沼」、17曲は「音域データ！＠ウィキ」の音域調査データを参照しました（「エバーグリーン」はリリース直後の確認値を掲載しています）。「ミックスナッツ」のように、最後のフェイク（歌詞のない歌い回し）を含めるかどうかで裏声の最高音が変わる曲もあります。",
     links: [
       ["J-POP 音域の沼「ミックスナッツ」の音域調査", "https://vocal-range.com/archives/post-6815.html"],
       ["音域データ！＠ウィキ「Official髭男dism」の音域データ表", "https://w.atwiki.jp/saikouon_dokoda/pages/1008.html"],
@@ -20,12 +20,14 @@ const groups: SourceGroup[] = [
   },
   {
     title: "演奏時間・発売日・収録曲順",
-    body: "演奏時間と配信日は、90曲それぞれApple Musicの配信ページで確認しました。CDの発売日や曲順は、バンドとレーベルの公式作品情報に基づいています。",
+    body: "演奏時間と配信日は、91曲それぞれApple Musicの配信ページで確認しました。CDの発売日や曲順は、バンドとレーベルの公式作品情報に基づいています。",
     links: [
       ["Apple Music『Traveler』収録の「Pretender」", "https://music.apple.com/jp/album/pretender/1479397582?i=1479397873"],
       ["Official髭男dism『Rejoice』の作品情報", "https://higedan.com/news/detail/100958"],
       ["Official髭男dism『ミックスナッツ EP』の収録曲", "https://higedan.com/discography/detail/33/"],
       ["ポニーキャニオン「スターダスト／エルダーフラワー」特設サイト", "https://stardust-elderflower.ponycanyon.co.jp/"],
+      ["ポニーキャニオン「エバーグリーン」特設サイト", "https://evergreen.ponycanyon.co.jp/"],
+      ["Apple Music「エバーグリーン」", "https://music.apple.com/jp/album/%E3%82%A8%E3%83%90%E3%83%BC%E3%82%B0%E3%83%AA%E3%83%BC%E3%83%B3/6834199101?i=6834199103"],
     ],
   },
   {
@@ -52,7 +54,7 @@ const groups: SourceGroup[] = [
   },
   {
     title: "曲名の読み",
-    body: "曲名をかなでも探せるよう、82曲はUtaTenの「よみ」、7曲はJOYSOUNDのフリガナを使っています。「Make Me Wonder」のかな表記は当サイトの検索補助です。「Anarchy (Rejoice ver.)」は基本の曲名「あなーきー」でも探せます。",
+    body: "曲名をかなでも探せるよう、83曲はUtaTenの「よみ」、7曲はJOYSOUNDのフリガナを使っています。「Make Me Wonder」のかな表記は当サイトの検索補助です。「Anarchy (Rejoice ver.)」は基本の曲名「あなーきー」でも探せます。",
     links: [
       ["UtaTen「Pretender」", "https://utaten.com/lyric/qk19044046/"],
       ["JOYSOUND「I LOVE...」", "https://www.joysound.com/web/search/song/818051"],
@@ -77,6 +79,8 @@ const groups: SourceGroup[] = [
       ["映画『ひゃくえむ。』の主題歌発表", "https://hyakuemu-anime.com/info/91/"],
       ["Official髭男dism「破顔」JR東日本CM起用の発表", "https://higedan.com/news/detail/101743"],
       ["ワーナー・ブラザース『はたらく細胞』", "https://www.warnerbros.co.jp/home_entertainment/hfozviq72ubt/"],
+      ["Official髭男dism「エバーグリーン」とポケモン30周年企画", "https://higedan.com/news/detail/101753"],
+      ["PONY CANYON NEWS「エバーグリーン」MV公開・コメント", "https://news.ponycanyon.co.jp/2026/11/128432"],
     ],
   },
   {

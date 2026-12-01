@@ -1,8 +1,8 @@
 # 楽曲ページの共通テンプレート
 
-紙面風のレイアウトと操作は `src/songPages/EditorialSongPage.tsx`、見た目は `EditorialSongPage.css` にまとめる。全90曲が同じテンプレートを使い、演奏時間、テンポ、音域、発売日は `src/data/songEvidence.json` を参照する。
+紙面風のレイアウトと操作は `src/songPages/EditorialSongPage.tsx`、見た目は `EditorialSongPage.css` にまとめる。全91曲が同じテンプレートを使い、演奏時間、テンポ、音域、発売日は `src/data/songEvidence.json` を参照する。
 
-独立した原稿があるミックスナッツ、Pretender、Subtitle、Cry Baby、ホワイトノイズは `src/songPages/data/<ID>.ts` の文章を使う。そのほかは `src/songPages/autoSongPage.ts` が確認済みの作品、配信日、曲調、タイアップと出典から概要を組み立てる。歌詞や曲の意味を推測して補わない。ミックスナッツのフェイクを除いた音域は、共通テンプレートの「データと出典」に追加の採譜値として記載する。
+独立した原稿があるミックスナッツ、Pretender、Subtitle、Cry Baby、ホワイトノイズは `src/songPages/data/<ID>.ts` の文章を使う。そのほかは `src/songPages/autoSongPage.ts` が確認済みの作品、配信日、曲調、タイアップと出典から概要を組み立てる（自動生成時は歌詞や曲の意味を機械的に推測して補わない）。`src/songPages/editorial/` で個別に執筆する解説文では、数値や公式コメント等の事実を正確に押さえたうえで、断定を避けた歌詞解釈や作品間の見立ても表現できる。ミックスナッツのフェイクを除いた音域は、共通テンプレートの「データと出典」に追加の採譜値として記載する。
 
 全曲の画像欄は共通テンプレートの `.cover` 内で同じ正方形に収め、検証済みの Apple Music ジャケット画像（`src/data/songAppleArtwork.ts`）と公式バッジ（`brand/badges/listen-on-apple-music-ja.svg`）を表示する（画像を取得できない場合のみ共通の仮枠へフォールバックし、既存の挿絵データは `brand/song-art/` に保持する）。解説は読みやすい文字の大きさを保ち、画面に収まらない場合は縦にスクロールする。PCでは「大きな文字で読む」に切り替えられる。
 

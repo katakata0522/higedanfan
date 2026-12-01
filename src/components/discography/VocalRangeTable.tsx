@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import { formatShortMidiPitch, pitchNumber, songEvidence } from '../../data/fullCatalogSongs';
 import type { SongItem } from '../../data/higedanTypes';
+import { songPreReleaseLinks } from '../../data/songStreamingLinks';
 import { songPagePath } from '../../songPages/publishedSongPageIds';
 import { formatDuration, formatSongBpm } from '../../utils/format';
 import { formatAlbumDisplayName } from '../../utils/songCatalog';
@@ -58,7 +59,7 @@ export interface VocalRangeTableProps {
 }
 
 /**
- * Renders the 90-song vocal range, release date, and tie-up comparison view.
+ * Renders the 91-song vocal range, release date, and tie-up comparison view.
  */
 export const VocalRangeTable: React.FC<VocalRangeTableProps> = ({
   filteredSongs,
@@ -265,7 +266,15 @@ export const VocalRangeTable: React.FC<VocalRangeTableProps> = ({
             <tbody className="divide-y divide-[#ece3d2]">
               {displayedSongs.map(song => {
                 const f = songEvidence[song.id as keyof typeof songEvidence];
-                const effectiveChestScore = song.vocalRange.chestSemitoneScore + keyShift;
+                const hasVoiceRange = Boolean(f.low && f.chest && song.vocalRange.chestSemitoneScore !== null);
+                const effectiveChestScore = song.vocalRange.chestSemitoneScore !== null
+                  ? song.vocalRange.chestSemitoneScore + keyShift
+                  : null;
+                const preRelease = songPreReleaseLinks[song.id];
+                const releaseHref = f.apple ?? preRelease?.preSaveUrl ?? f.cdSource;
+                const releaseAriaLabel = f.apple
+                  ? `${song.title}の配信日 ${f.release}（Apple Musicを新しいタブで開く）`
+                  : `${song.title}の配信予定日 ${f.release}（公式予約・案内を新しいタブで開く）`;
                 return (
                   <tr key={song.id} className="group align-top hover:bg-[#faf6eb]">
                     <th scope="row" className="sticky left-0 z-10 w-[168px] sm:w-[200px] bg-[#fffdf8] group-hover:bg-[#faf6eb] border-r border-[#ece3d2] shadow-[3px_0_6px_-2px_rgba(37,51,49,0.14)] px-2 py-3 font-note-serif font-bold text-[#253331] whitespace-normal wrap-anywhere">
@@ -278,9 +287,9 @@ export const VocalRangeTable: React.FC<VocalRangeTableProps> = ({
                         {song.title}
                       </a>
                     </th>
-                    <td className="whitespace-nowrap py-3 pl-3 pr-2 font-mono-num">
+                    <td className={`whitespace-nowrap py-3 pl-3 pr-2 font-mono-num ${!hasVoiceRange ? 'text-[#68625C]' : ''}`}>
                       {song.vocalRange.lowestNote}
-                      {keyShift !== 0 && (
+                      {keyShift !== 0 && f.low && (
                         <span className="block text-[11px] font-medium text-[#1d5a7a]">
                           → {formatShortMidiPitch(pitchNumber(f.low) + keyShift)}
                         </span>
@@ -288,21 +297,23 @@ export const VocalRangeTable: React.FC<VocalRangeTableProps> = ({
                     </td>
                     <td
                       className={`whitespace-nowrap px-2 py-3 font-mono-num ${
-                        effectiveChestScore >= 74
-                          ? 'font-bold text-[#C83E2B]'
-                          : effectiveChestScore >= 71
-                            ? 'font-semibold text-[#9e6022]'
-                            : 'font-semibold text-[#2e6f40]'
+                        effectiveChestScore === null
+                          ? 'text-[#68625C]'
+                          : effectiveChestScore >= 74
+                            ? 'font-bold text-[#C83E2B]'
+                            : effectiveChestScore >= 71
+                              ? 'font-semibold text-[#9e6022]'
+                              : 'font-semibold text-[#2e6f40]'
                       }`}
                     >
                       {song.vocalRange.highestChestNote}
-                      {keyShift !== 0 && (
+                      {keyShift !== 0 && f.chest && (
                         <span className="block text-[11px] font-medium text-[#1d5a7a]">
                           → {formatShortMidiPitch(pitchNumber(f.chest) + keyShift)}
                         </span>
                       )}
                     </td>
-                    <td className={`whitespace-nowrap px-2 py-3 font-mono-num ${song.vocalRange.highestFalsettoNote === '—' ? 'text-[#68625C]' : ''}`}>
+                    <td className={`whitespace-nowrap px-2 py-3 font-mono-num ${song.vocalRange.highestFalsettoNote === '—' || song.vocalRange.highestFalsettoNote === '-' ? 'text-[#68625C]' : ''}`}>
                       {song.vocalRange.highestFalsettoNote}
                       {keyShift !== 0 && f.falsetto && (
                         <span className="block text-[11px] font-medium text-[#1d5a7a]">
@@ -311,10 +322,10 @@ export const VocalRangeTable: React.FC<VocalRangeTableProps> = ({
                       )}
                     </td>
                     <td className="px-3 py-3 whitespace-normal wrap-anywhere">{formatAlbumDisplayName(f.album)}</td>
-                    <td className="whitespace-nowrap px-2 py-3 font-mono-num">{formatDuration(song.durationSec)}</td>
-                    <td className="whitespace-nowrap px-2 py-3 font-mono-num">{formatSongBpm(song.id, song.bpm)}</td>
-                    <td className="whitespace-nowrap px-2 py-3 font-mono-num"><a className="inline-flex min-h-[28px] items-center py-0.5 underline underline-offset-2 hover:text-[#C83E2B]" target="_blank" rel="noopener noreferrer" href={f.apple} aria-label={`${song.title}の配信日 ${f.release}（Apple Musicを新しいタブで開く）`}>{f.release}</a></td>
-                    <td className="whitespace-nowrap px-3 py-3"><a className="inline-flex min-h-[28px] items-center py-0.5 underline underline-offset-2 hover:text-[#C83E2B]" href={f.rangeSource} target="_blank" rel="noopener noreferrer" aria-label={`${song.title}の音域の参照元：${f.rangeLabel === '音域調査 Wiki' ? '音域データ！＠ウィキ' : f.rangeLabel}`}>{f.rangeLabel === '音域調査 Wiki' ? '音域データ！＠ウィキ' : f.rangeLabel} ↗</a></td>
+                    <td className={`whitespace-nowrap px-2 py-3 font-mono-num ${song.durationSec === null ? 'text-[#68625C]' : ''}`}>{formatDuration(song.durationSec)}</td>
+                    <td className={`whitespace-nowrap px-2 py-3 font-mono-num ${song.bpm === null ? 'text-[#68625C]' : ''}`}>{formatSongBpm(song.id, song.bpm)}</td>
+                    <td className="whitespace-nowrap px-2 py-3 font-mono-num"><a className="inline-flex min-h-[28px] items-center py-0.5 underline underline-offset-2 hover:text-[#C83E2B]" target="_blank" rel="noopener noreferrer" href={releaseHref} aria-label={releaseAriaLabel}>{f.release}</a></td>
+                    <td className="whitespace-nowrap px-3 py-3">{f.rangeSource && f.rangeLabel ? <a className="inline-flex min-h-[28px] items-center py-0.5 underline underline-offset-2 hover:text-[#C83E2B]" href={f.rangeSource} target="_blank" rel="noopener noreferrer" aria-label={`${song.title}の音域の参照元：${f.rangeLabel === '音域調査 Wiki' ? '音域データ！＠ウィキ' : f.rangeLabel}`}>{f.rangeLabel === '音域調査 Wiki' ? '音域データ！＠ウィキ' : f.rangeLabel} ↗</a> : <span className="text-[#68625C]">-</span>}</td>
                     <td className="hidden px-3 py-3 md:table-cell"><SongTieUps song={song} /></td>
                   </tr>
                 );
@@ -325,7 +336,7 @@ export const VocalRangeTable: React.FC<VocalRangeTableProps> = ({
       )}
       <details className={`notebook-paper rounded-xl p-3.5 text-xs text-[#57534E] ${showTieUps ? 'hidden md:block' : ''}`}>
         <summary className="cursor-pointer font-bold text-[#253331]">音域・日付の見方</summary>
-        <p className="mt-2 leading-relaxed">地声・裏声は曲別の調査サイトに基づく目安です（色分けは地声最高が緑=hiA#以下／茶=hiB〜hiC#／赤=hiD以上）。「配信日」はApple Music上の配信日です。裏声の「—」は音域データがない（地声中心など）ことを示します。BPMは小数を四捨五入した目安です。各曲名から別の調査データとの違いも確認できます。調査中の値は並べ替えの方向にかかわらず末尾に表示します。</p>
+        <p className="mt-2 leading-relaxed">地声・裏声は曲別の調査サイトに基づく目安です（色分けは地声最高が緑=hiA#以下／茶=hiB〜hiC#／赤=hiD以上）。「配信日」はApple Music上の配信日（配信前は予定日）です。裏声の「—」は地声中心などで記載がない曲、未配信・公開前などの未確認項目は「-」としています。BPMは小数を四捨五入した目安です。各曲名から別の調査データとの違いも確認できます。調査中・未公開の値は並べ替えの方向にかかわらず末尾に表示します。</p>
       </details>
     </div>
   );

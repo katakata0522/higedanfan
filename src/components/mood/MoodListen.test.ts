@@ -43,4 +43,10 @@ test('embeddable audio plays in place and restricted recordings link directly to
   assert.match(lazy, /i\.ytimg\.com\/vi\/Qi_n6KHDklU\/hqdefault\.jpg/);
   assert.match(lazy, /動画を読み込んで聴く/);
   assert.match(lazy, /YouTubeで開く/);
+
+  const evergreenSong = HIGEDAN_SONGS.find(song => song.id === 'evergreen');
+  assert.ok(evergreenSong);
+  const mvCard = renderToStaticMarkup(createElement(MoodListen, { song: evergreenSong, lazyFacade: true }));
+  assert.match(mvCard, /wGbzuPMRGGU/);
+  assert.match(mvCard, /Pokémon Special Music Video/);
 });

@@ -90,6 +90,7 @@ export const songLatinReadings: Readonly<Record<string, string>> = {
   'make-me-wonder': 'Make Me Wonder',
   'elderflower': 'erudaa furawaa',
   'stardust': 'sutaadasuto',
+  'evergreen': 'evergreen',
 };
 
 // カタカナ語は、読みのローマ字に加えて元の英語の綴りでも探せるようにする。
@@ -111,4 +112,5 @@ export const songTitleAliases: Readonly<Record<string, readonly string[]>> = {
   'catchball-song': ['Catch Ball'],
   'elderflower': ['Elderflower', 'Elder Flower'],
   'stardust': ['Stardust'],
+  'evergreen': ['Evergreen', 'エヴァーグリーン', 'ebagurin'],
 };

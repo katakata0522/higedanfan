@@ -15,8 +15,8 @@ function sortValue(song: SongItem, key: SongTableSortKey): string | number | nul
   const fact = songEvidence[song.id as keyof typeof songEvidence];
   switch (key) {
     case 'title': return songReadings[song.id] ?? song.title;
-    case 'low': return pitchNumber(fact.low);
-    case 'chest': return pitchNumber(fact.chest);
+    case 'low': return fact.low ? pitchNumber(fact.low) : null;
+    case 'chest': return fact.chest ? pitchNumber(fact.chest) : null;
     case 'falsetto': return fact.falsetto ? pitchNumber(fact.falsetto) : null;
     case 'album': return fact.album;
     case 'duration': return song.durationSec;

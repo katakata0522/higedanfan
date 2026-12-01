@@ -8,7 +8,7 @@
 2. 変更後、ローカルで品質チェックを実行します。
    - 一括確認（型チェック・単体テスト・ビルド・依存脆弱性監査）: `npm run check`
    - 主要UXブラウザ確認（高速版）: `npm run test:ux`
-   - 全90曲×5ビューポート＋CSP/SEO完全検証: `npm run test:browser`
+   - 全91曲×5ビューポート＋CSP/SEO完全検証: `npm run test:browser`
 3. GitHub へプッシュして Pull Request を作成し、`verify` ワークフローの通過を確認してから `main` へマージします。
 
 ## 2. 公開ビルド同期（`katakata0522/katakatalab-web`）

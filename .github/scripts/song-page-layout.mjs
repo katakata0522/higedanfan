@@ -10,6 +10,8 @@ import { songLatinReadings, songTitleAliases } from '../../src/data/songLatinRea
 import { catalogEntries } from '../../src/data/catalogEntries.ts';
 import { publishedSongPageIds } from '../../src/songPages/publishedSongPageIds.ts';
 import { isTempoUnderReview } from '../../src/data/tempoReviewStatus.ts';
+import songEvidence from '../../src/data/songEvidence.json' with { type: 'json' };
+import { songPreReleaseLinks } from '../../src/data/songStreamingLinks.ts';
 import { getCourseQuestions } from '../../src/components/quiz/quizCourses.ts';
 import { verifyGuideAndDiagnosis } from './guide-and-diagnosis.mjs';
 import { verifyAnnouncements } from './announcement-browser.mjs';
@@ -107,7 +109,8 @@ async function inspectAllPages(browser, scenario) {
           const cover = document.querySelector('.cover .cover-art');
           const placeholder = document.querySelector('.cover .cover-placeholder');
           const badge = document.querySelector('.cover .cover-apple-badge-img');
-          return Boolean((cover?.complete || placeholder) && badge?.complete);
+          const preBadge = document.querySelector('.cover .cover-prereserve-badge');
+          return Boolean((cover?.complete || placeholder) && (badge?.complete || preBadge));
         });
         await page.evaluate(() => document.fonts.ready);
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -116,7 +119,7 @@ async function inspectAllPages(browser, scenario) {
           const box = selector => document.querySelector(selector)?.getBoundingClientRect();
           const coverImg = document.querySelector('.cover .cover-art');
           const badgeImg = document.querySelector('.cover .cover-apple-badge-img');
-          const badgeLink = document.querySelector('.cover .cover-apple-badge');
+          const badgeLink = document.querySelector('.cover .cover-apple-badge') ?? document.querySelector('.cover .cover-prereserve-badge');
           const cover = box('.cover .cover-art') ?? box('.cover .cover-placeholder');
           const badge = badgeLink?.getBoundingClientRect();
           const hero = box('.song-hero');
@@ -175,29 +178,48 @@ async function inspectAllPages(browser, scenario) {
           };
         });
 
-        assert.equal(result.placeholders, 0, 'ジャケット画像が仮枠のままです');
-        assert.equal(result.coverImages, 1, 'ジャケット画像が表示されていません');
-        assert.ok(result.coverLoaded, 'ジャケット画像の読み込みに失敗しているか正方形ではありません');
-        assert.equal(result.appleBadges, 1, 'Apple Music公式バッジがありません');
-        assert.ok(result.badgeLoaded, 'Apple Music公式バッジSVGが読み込めませんでした');
-        assert.match(result.badgeHref, /^https:\/\/music\.apple\.com\//, 'Apple Music公式バッジのリンク先が不正です');
-        assert.ok(result.badgeTop - result.coverBottom >= 4, 'ジャケットとApple Musicバッジの間隔が狭すぎます');
+        const isPreRelease = Boolean(songPreReleaseLinks[id] && !songEvidence[id]?.apple);
+        if (isPreRelease) {
+          assert.equal(result.placeholders, 1, '配信予定カバー枠が表示されていません');
+          assert.equal(result.coverImages, 0);
+          assert.equal(result.appleBadges, 0);
+          assert.ok(result.badgeHeight >= 36 && result.badgeTop - result.coverBottom >= 4, '事前予約バッジの位置が不正です');
+          assert.equal(result.tempoText.trim(), '-', '未公開のテンポは「-」表示が必要です');
+          assert.deepEqual(
+            result.listenLinks.map(item => item.text),
+            ['Pre-add / Pre-save', '特設サイト', 'YouTube'],
+            '配信前の導線リンクが揃っていません',
+          );
+        } else {
+          assert.equal(result.placeholders, 0, 'ジャケット画像が仮枠のままです');
+          assert.equal(result.coverImages, 1, 'ジャケット画像が表示されていません');
+          assert.ok(result.coverLoaded, 'ジャケット画像の読み込みに失敗しているか正方形ではありません');
+          assert.equal(result.appleBadges, 1, 'Apple Music公式バッジがありません');
+          assert.ok(result.badgeLoaded, 'Apple Music公式バッジSVGが読み込めませんでした');
+          assert.match(result.badgeHref, /^https:\/\/music\.apple\.com\//, 'Apple Music公式バッジのリンク先が不正です');
+          assert.ok(result.badgeTop - result.coverBottom >= 4, 'ジャケットとApple Musicバッジの間隔が狭すぎます');
+          assert.deepEqual(
+            result.listenLinks.map(item => item.text),
+            ['Apple Music', 'Spotify', 'Amazon Music'],
+            '聴くリンクがTop3（Apple Music / Spotify / Amazon Music）になっていません',
+          );
+          assert.match(result.listenLinks[0].href, /^https:\/\/music\.apple\.com\//);
+          assert.match(result.listenLinks[1].href, /^https:\/\/open\.spotify\.com\/track\//);
+          assert.match(result.listenLinks[2].href, /^https:\/\/music\.amazon\.co\.jp\//);
+          const expectedTempoPattern = songEvidence[id]?.tempo === null
+            ? /^-$/
+            : isTempoUnderReview(id)
+              ? /^調査中$/
+              : /^約\d+(?:\.\d+)?\s+BPM$/;
+          assert.match(result.tempoText, expectedTempoPattern, 'テンポの表示が調査状況と一致しません');
+        }
         assert.ok(result.backLink.clickable, `一覧に戻るリンクを押せません ${JSON.stringify(result.backLink)}`);
         assert.equal(result.legacyBadges, 0, '旧ストアバッジやプレーヤー埋め込みが残っています');
-        assert.deepEqual(
-          result.listenLinks.map(item => item.text),
-          ['Apple Music', 'Spotify', 'Amazon Music'],
-          '聴くリンクがTop3（Apple Music / Spotify / Amazon Music）になっていません',
-        );
-        assert.match(result.listenLinks[0].href, /^https:\/\/music\.apple\.com\//);
-        assert.match(result.listenLinks[1].href, /^https:\/\/open\.spotify\.com\/track\//);
-        assert.match(result.listenLinks[2].href, /^https:\/\/music\.amazon\.co\.jp\//);
         assert.ok(result.listenLinks.every(item => item.height >= 40 && item.right <= result.viewport + 1), '配信リンクのサイズまたは横幅が不正です');
         if (!scenario.mobile || scenario.context?.viewport?.width >= 390) {
           const tops = result.listenLinks.map(item => Math.round(item.top));
           assert.ok(Math.max(...tops) - Math.min(...tops) <= 4, '配信リンク3つが1行に収まっていません');
         }
-        assert.match(result.tempoText, isTempoUnderReview(id) ? /^調査中$/ : /^約\d+(?:\.\d+)?\s+BPM$/, 'テンポの表示が調査状況と一致しません');
         assert.ok(Math.abs(result.coverWidth - result.coverHeight) < 1, 'ジャケット画像枠が正方形ではありません');
         assert.ok(result.width <= result.viewport, '横にはみ出しています');
         assert.ok(result.titleWidth <= result.titleClient + 1, '曲名がはみ出しています');
@@ -410,12 +432,12 @@ async function verifyGuideAndSetlistUsability(browser) {
   await page.goto(`${root}#vocal_range`, { waitUntil: 'load' });
   const table = page.getByRole('table', { name: /音域・発売日比較表/ });
   await table.waitFor();
-  assert.equal(await table.locator('tbody tr').count(), 90, '音域比較表で最初から全90曲を比較できません');
+  assert.equal(await table.locator('tbody tr').count(), 91, '音域比較表で最初から全91曲を比較できません');
   const colWidthsBefore = await table.locator('thead th').evaluateAll(ths => ths.map(th => Math.round(th.getBoundingClientRect().width)));
   await page.getByRole('button', { name: /条件を絞る・並べ替える/ }).click();
   await page.locator('#discography-sort-group').getByRole('button', { name: '地声最高音が高い順', exact: true }).click();
   assert.match(await table.locator('tbody tr').first().innerText(), /hiE \(E5\)/, '地声最高音順に並びません');
-  assert.equal(await table.locator('tbody tr').count(), 90, '並び替えた後に表示曲数が減っています');
+  assert.equal(await table.locator('tbody tr').count(), 91, '並び替えた後に表示曲数が減っています');
   const colWidthsAfter = await table.locator('thead th').evaluateAll(ths => ths.map(th => Math.round(th.getBoundingClientRect().width)));
   assert.deepEqual(colWidthsAfter, colWidthsBefore, '並べ替えで比較表の列幅が変わっています');
   const subtitle = table.locator('tr').filter({ hasText: 'Subtitle' });
@@ -427,7 +449,7 @@ async function verifyGuideAndSetlistUsability(browser) {
   await page.goto(`${root}#discography`, { waitUntil: 'load' });
   assert.equal(await page.locator('#section-discography article').count(), 24, '楽曲ガイドの1ページ目は24曲表示が必要です');
   await page.getByRole('navigation', { name: '楽曲ガイドのページ切り替え' }).getByRole('button', { name: '2ページ目を表示' }).click();
-  await page.getByText(/全 90 曲中 25〜48 曲目/).waitFor();
+  await page.getByText(/全 91 曲中 25〜48 曲目/).waitFor();
   const firstSongLink = page.locator('#section-discography article a[aria-label$="：曲のページを見る"]').first();
   await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'region');
   await page.keyboard.press('Tab');
@@ -437,7 +459,7 @@ async function verifyGuideAndSetlistUsability(browser) {
   await page.getByRole('heading', { name: secondPageTitle, exact: true }).waitFor();
   await page.locator('.song-mynote-btn').waitFor();
   await page.getByRole('link', { name: '楽曲ガイドに戻る', exact: true }).first().click();
-  await page.getByText(/全 90 曲中 25〜48 曲目/).waitFor();
+  await page.getByText(/全 91 曲中 25〜48 曲目/).waitFor();
 
   await page.getByLabel('曲名・読み・タイアップで検索').fill('Pretender');
   const pretender = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Pretender', exact: true }) });
@@ -454,7 +476,7 @@ async function verifyGuideAndSetlistUsability(browser) {
   assert.equal(new URL(page.url()).pathname, '/higedanfan/mood/');
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://katakatalab.com/higedanfan/mood/');
   await page.goBack({ waitUntil: 'domcontentloaded' });
-  await page.getByRole('heading', { name: '楽曲ガイド（掲載90曲）', exact: true }).waitFor();
+  await page.getByRole('heading', { name: '楽曲ガイド（掲載91曲）', exact: true }).waitFor();
   assert.equal(new URL(page.url()).pathname, '/higedanfan/discography/');
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://katakatalab.com/higedanfan/discography/');
 
@@ -467,7 +489,7 @@ async function verifyGuideAndSetlistUsability(browser) {
   const menu = page.getByRole('navigation', { name: 'サイト内メニュー' });
   assert.equal(await menu.getByRole('link').count(), 13, 'メニューに公開コンテンツが揃っていません');
   assert.equal(await menu.getByRole('button').count(), 1);
-  await menu.getByRole('link', { name: /^掲載90曲の音域・発売日一覧/ }).click();
+  await menu.getByRole('link', { name: /^掲載91曲の音域・発売日一覧/ }).click();
   await page.getByRole('heading', { name: /音域・発売日一覧/ }).waitFor();
   assert.equal(await table.isVisible(), true, 'スマホでも比較表を使える必要があります');
   assert.equal(await page.getByLabel('収録アルバム・EPで絞り込み').isVisible(), false, '条件欄は最初は閉じます');
@@ -553,7 +575,7 @@ async function verifyGuideAndSetlistUsability(browser) {
   await page.getByRole('heading', { name: /音域・発売日一覧/ }).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '320pxの音域一覧が横にはみ出しています');
   await context.close();
-  console.log('全90曲の3表記検索・見出しソート・メニュー・320pxの曲名と曲順・保存を確認');
+  console.log('全91曲の3表記検索・見出しソート・メニュー・320pxの曲名と曲順・保存を確認');
 }
 
 async function verifySetlistHierarchy(browser) {
@@ -854,7 +876,7 @@ async function verifyKurunIntroAndStickyNotes(browser) {
   await page.locator('article.fusen-memo-card').first().getByRole('heading', { name: '宍道湖夕日スポット（とるぱ）', exact: true }).waitFor();
   await page.getByRole('link', { name: /^115万キロの\s*ファンノート/ }).click();
   await page.getByRole('link', { name: '楽曲ガイドをひらく' }).click();
-  await page.getByRole('heading', { name: '楽曲ガイド（掲載90曲）', exact: true }).waitFor();
+  await page.getByRole('heading', { name: '楽曲ガイド（掲載91曲）', exact: true }).waitFor();
   assert.equal(await page.getByRole('button', { name: '付箋一覧へ戻る' }).count(), 0, '付箋一覧へ戻るボタンが残っています');
   assert.equal(await page.locator('.fusen-washi-tag').count(), 0, '見出し上のマステタグが残っています');
   const firstSongBox = await page.locator('#section-discography').getByText('Pretender').first().boundingBox();

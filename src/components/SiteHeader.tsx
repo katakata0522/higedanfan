@@ -51,13 +51,13 @@ export const SITE_NAV_ITEMS: NavMenuItem[] = ([
   },
   {
     id: 'discography',
-    label: '楽曲ガイド（掲載90曲）',
+    label: '楽曲ガイド（掲載91曲）',
     shortDesc: '一曲ごとの音域やテンポ、生まれた背景や聴きどころまで',
     icon: <Disc className="h-4 w-4 shrink-0" />,
   },
   {
     id: 'vocal_range',
-    label: '掲載90曲の音域・発売日一覧',
+    label: '掲載91曲の音域・発売日一覧',
     shortDesc: '歌いやすさの目安や発売日の歩みを一覧で見比べる',
     icon: <Mic2 className="h-4 w-4 shrink-0" />,
   },

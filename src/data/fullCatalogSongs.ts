@@ -39,19 +39,31 @@ export function formatShortMidiPitch(midi: number): string {
   return `${band}${baseLetters[offset] ?? ''}`;
 }
 
-function displayPitch(note: string | null): string {
-  if (!note) return '—';
+function displayPitch(note: string | null, missingSymbol = '—'): string {
+  if (!note) return missingSymbol;
   const midi = pitchNumber(note);
   return note + ' (' + noteNames[midi % 12] + (Math.floor(midi / 12) - 1) + ')';
 }
 
-function vocalRange(fact: { low: string; chest: string; falsetto: string | null }): VocalRangeInfo {
+function vocalRange(fact: { low: string | null; chest: string | null; falsetto: string | null }): VocalRangeInfo {
+  if (!fact.low || !fact.chest) {
+    return {
+      lowestNote: '-',
+      highestChestNote: '-',
+      highestFalsettoNote: '-',
+      chestSemitoneScore: null,
+      rangeSpanSemitones: null,
+      lowNoteSection: '',
+      highNoteSection: '',
+      singingAdvice: '',
+    };
+  }
   const chest = pitchNumber(fact.chest);
   const high = fact.falsetto ? Math.max(chest, pitchNumber(fact.falsetto)) : chest;
   return {
     lowestNote: displayPitch(fact.low),
     highestChestNote: displayPitch(fact.chest),
-    highestFalsettoNote: displayPitch(fact.falsetto),
+    highestFalsettoNote: displayPitch(fact.falsetto, '—'),
     chestSemitoneScore: chest,
     rangeSpanSemitones: high - pitchNumber(fact.low),
     lowNoteSection: '',
@@ -63,6 +75,7 @@ function vocalRange(fact: { low: string; chest: string; falsetto: string | null 
 export const verifiedSongs: SongItem[] = catalogEntries.map(entry => {
   const fact = records[entry.id];
   const tieUps = songTieUps[entry.id] ?? [];
+  const isUnreleased = fact.seconds === null || !fact.apple;
   return {
     ...entry,
     tieUps,
@@ -72,8 +85,9 @@ export const verifiedSongs: SongItem[] = catalogEntries.map(entry => {
     releaseDate: fact.release,
     durationSec: fact.seconds,
     bpm: fact.tempo,
-    musicalHighlight: fact.style,
-    linerNotes: fact.style,
+    isUnreleased,
+    musicalHighlight: fact.style ?? '-',
+    linerNotes: fact.style ?? '-',
     iconicLyricQuote: '',
     lyricAnalysis: '',
     liveArrangementNote: '',

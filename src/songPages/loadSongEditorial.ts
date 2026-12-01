@@ -93,6 +93,7 @@ const EDITORIAL_SHARD_BY_ID: Record<string, ShardId> = {
   'make-me-wonder': 6,
   'elderflower': 6,
   'stardust': 6,
+  'evergreen': 6,
 };
 
 export async function loadSongEditorial(songId: string): Promise<SongEditorial | undefined> {
