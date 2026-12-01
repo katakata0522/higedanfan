@@ -593,6 +593,8 @@ a { color: inherit; }
 
 .recording span { font-family: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif; font-weight: 600; font-size: 22px; font-variant-numeric: lining-nums tabular-nums; }
 
+.recording .recording-suffix { display: inline-block; white-space: nowrap; }
+
 .song-facts {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
