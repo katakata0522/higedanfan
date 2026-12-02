@@ -622,6 +622,7 @@ export default function App() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-1.5 text-xs text-[#57534E]">
           <p className="font-note-serif text-sm font-bold text-[#253331]">
             © 115万キロのファンノート — Official髭男dism 非公式ファンサイト
+            {' '}<a href="https://katakatalab.com/guides/tool-updates.html#higedanfan" target="_blank" rel="noopener" aria-label="更新履歴（新しいタブで開く）" className="ml-2 inline-flex min-h-[28px] items-center text-xs font-normal underline underline-offset-2 hover:text-[#C83E2B]">更新履歴</a>
           </p>
           <p className="leading-relaxed">
             ※当サイトはファンによる非公式ファンサイトであり、Official髭男dism公式および所属事務所・レコード会社とは一切関係ありません。
