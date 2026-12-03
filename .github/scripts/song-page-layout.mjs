@@ -1024,7 +1024,9 @@ async function verifyMyNoteModal(browser) {
     await dialog.locator('.mn-body').evaluate(el => el.scrollWidth <= el.clientWidth + 1),
     '320px幅でマイノート内に横はみ出しが発生しています',
   );
-  await dialog.getByRole('button', { name: 'マイノートを閉じる', exact: true }).click();
+  await dialog.getByRole('button', { name: 'マイノートを閉じて曲に戻る', exact: true }).click();
+  assert.equal(new URL(page.url()).pathname, '/higedanfan/songs/pretender/');
+  assert.equal(await songMyNoteBtn.evaluate(button => button === document.activeElement), true);
   await dialog.waitFor({ state: 'hidden' });
 
   await page.setViewportSize({ width: 1280, height: 800 });
