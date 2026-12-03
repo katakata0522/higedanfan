@@ -26,20 +26,8 @@ export const HOME_STICKY_NOTES: HomeStickyNote[] = [
     pressRot: '-1.1deg',
   },
   {
-    id: 'tour_archive',
-    stepNum: '02',
-    title: '歴代ツアー記録',
-    description:
-      '髭男が歩いた軌跡とともに、あの日の歓声とセットリストが蘇る。あなたが参戦した思い出のライブも記録に残せます。',
-    ctaLabel: 'ライブの記憶をたどる →',
-    noteBg: '#f6eefc',
-    tapeBg: '#dfcaf6',
-    accent: '#634385',
-    pressRot: '-1.1deg',
-  },
-  {
     id: 'sacred_map',
-    stepNum: '03',
+    stepNum: '02',
     title: '聖地巡礼マップ',
     description:
       '髭男の原点、熱気あふれるライブ会場、MVに映ったあのスポット。バンドゆかりの地をめぐる聖地巡礼ガイド。',
@@ -48,6 +36,18 @@ export const HOME_STICKY_NOTES: HomeStickyNote[] = [
     tapeBg: '#f3d2a8',
     accent: '#7c4d18',
     pressRot: '1.2deg',
+  },
+  {
+    id: 'tour_archive',
+    stepNum: '03',
+    title: '歴代ツアー記録',
+    description:
+      '髭男が歩いた軌跡とともに、あの日の歓声とセットリストが蘇る。あなたが参戦した思い出のライブも記録に残せます。',
+    ctaLabel: 'ライブの記憶をたどる →',
+    noteBg: '#f6eefc',
+    tapeBg: '#dfcaf6',
+    accent: '#634385',
+    pressRot: '-1.1deg',
   },
   {
     id: 'setlist',

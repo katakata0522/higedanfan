@@ -602,6 +602,7 @@ export function EditorialSongPage({ page }: { page: EditorialSongPageData }) {
             <MyNoteModal
               isOpen={isMyNoteOpen}
               onClose={() => setIsMyNoteOpen(false)}
+              returnLabel="曲に戻る"
               songs={records.songs}
               setlist={records.setlist}
               setlistTitle={records.setlistTitle}

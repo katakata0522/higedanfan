@@ -53,6 +53,13 @@ const KurunIntroOverlay = React.lazy(() =>
 const MyNoteModal = React.lazy(() =>
   import('./components/MyNoteModal').then(module => ({ default: module.MyNoteModal }))
 );
+
+const noteReturnLabels: Partial<Record<SiteTab, string>> = {
+  discography: '楽曲ガイドに戻る',
+  vocal_range: '音域一覧に戻る',
+  sacred_map: '地図に戻る',
+  tour_archive: 'ツアーに戻る',
+};
 const DiscographySection = React.lazy(() =>
   import('./components/DiscographySection').then(module => ({ default: module.DiscographySection }))
 );
@@ -669,6 +676,7 @@ export default function App() {
             <MyNoteModal
               isOpen={isMyNoteOpen}
               onClose={() => setIsMyNoteOpen(false)}
+              returnLabel={noteReturnLabels[activeFeatureTab]}
               songs={songs}
               setlist={setlist}
               setlistTitle={records.setlistTitle}

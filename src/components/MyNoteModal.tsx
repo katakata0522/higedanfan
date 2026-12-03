@@ -63,6 +63,7 @@ import './MyNoteModal.css';
 interface MyNoteModalProps {
   isOpen: boolean;
   onClose: () => void;
+  returnLabel?: string;
   songs: SongItem[];
   setlist: SetlistEntry[];
   setlistTitle: string;
@@ -275,6 +276,7 @@ export const MyNoteModal: React.FC<MyNoteModalProps> = (props) => {
 const MyNoteModalOpen: React.FC<MyNoteModalOpenProps> = ({
   isOpen,
   onClose,
+  returnLabel,
   songs,
   setlist,
   setlistTitle,
@@ -631,7 +633,7 @@ const MyNoteModalOpen: React.FC<MyNoteModalOpenProps> = ({
       className="my-note-dialog"
       {...dialogProps}
     >
-      <header className="mn-head">
+      <header className={returnLabel ? 'mn-head mn-head--return' : 'mn-head'}>
         <h2 id={titleId} className="mn-head-title">
           マイノート
         </h2>
@@ -642,10 +644,10 @@ const MyNoteModalOpen: React.FC<MyNoteModalOpenProps> = ({
           ref={closeButtonRef}
           type="button"
           className="mn-close-x"
-          aria-label="マイノートを閉じる"
+          aria-label={returnLabel ? `マイノートを閉じて${returnLabel}` : 'マイノートを閉じる'}
           onClick={handleRequestClose}
         >
-          <X size={20} aria-hidden="true" />
+          {returnLabel ? <><ChevronLeft size={16} aria-hidden="true" />{returnLabel}</> : <X size={20} aria-hidden="true" />}
         </button>
       </header>
 
