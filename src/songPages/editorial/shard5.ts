@@ -1,4 +1,7 @@
+import records from '../../data/songEvidence.json';
 import type { SongEditorial } from './types';
+
+const bedroomTalk = records['bedroom-talk'];
 
 export const editorialShard5: Record<string, SongEditorial> = {
   'last-song': {
@@ -105,11 +108,17 @@ export const editorialShard5: Record<string, SongEditorial> = {
     featureCredit: '— Official髭男dism「Bedroom Talk」（作詞：小笹大輔）',
     featureKind: 'lyric-quote',
     paragraphs: [
-      "外から届く言葉に疲れた夜、顔を合わせて話せる相手がいる。「Bedroom Talk」は、静かな部屋の中で確かめ合う安心を、小笹大輔が作詞・作曲したラブソング。",
+      `地声の音域は${bedroomTalk.low}から${bedroomTalk.chest}まで、裏声の最高音は${bedroomTalk.falsetto}です。小笹大輔の作詞・作曲で、演奏時間は${Math.floor(bedroomTalk.seconds / 60)}分${bedroomTalk.seconds % 60}秒、コード譜のテンポは約${bedroomTalk.tempo} BPMです。`,
+      "外から届く言葉に疲れた夜、顔を合わせて話せる相手がいる。「Bedroom Talk」は、静かな部屋の中で確かめ合う安心を歌ったラブソング。",
       "小笹は、自分の手札になかった音楽の感覚に挑戦したいと考え、mabanuaと有賀教平を迎えた。ドラムやベース、鍵盤のグルーヴに手を加え、ネオソウルやヒップホップを思わせる、ゆったりした時間の流れを目指したという。",
       "前作『Traveler』の「Rowan」も小笹による曲。低く漂う寂しさと、こちらの親密な夜の温度を聴き比べると、同じ作り手の中にある表現の広がりに気づく。",
     ],
-    sources: [ { label: '「Editorial」公式全曲インタビュー', purpose: '小笹大輔の作曲とアレンジへの挑戦', url: 'https://editorial.ponycanyon.co.jp/interview/' } ],
+    sources: [
+      { label: 'J-POP 音域の沼', purpose: '地声・裏声の音域', evidence: 'rangeSource' },
+      { label: 'リンネのコードブック', purpose: 'BPM', evidence: 'tempoSource' },
+      { label: 'Apple Music 配信ページ', purpose: '演奏時間', evidence: 'apple' },
+      { label: '「Editorial」公式全曲インタビュー', purpose: '小笹大輔の作曲とアレンジへの挑戦', url: 'https://editorial.ponycanyon.co.jp/interview/' },
+    ],
   },
   'laughter-song': {
     feature: '人格者ではなく 成功者でもなく\nいつでも今を誇れる人でありたい',

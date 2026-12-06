@@ -70,6 +70,15 @@ function renderHtml(page: EditorialSongPageData, title: string): string {
   const description = buildSongDescription(title, page.overview[0] ?? '');
   const credit = songwriterInfo({ id: page.id, title });
   const paragraphs = page.overview.map(paragraph => `            <p>${escapeHtml(paragraph)}</p>`).join('\n');
+  const recordingSources = editorialArticles[page.id].sources.flatMap(source => {
+    const href = source.evidence && fact[source.evidence];
+    return href && isHttpsUrl(href)
+      ? [`<a href="${escapeHtml(href)}">${escapeHtml(source.label)}（${escapeHtml(source.purpose)}）</a>`]
+      : [];
+  });
+  const sourceNote = recordingSources.length
+    ? `\n            <p class="overview-sources">参考資料：${recordingSources.join('、')}</p>`
+    : '';
   const streaming = songStreamingLinks[page.id];
   const preRelease = songPreReleaseLinks[page.id];
   const listening = fact.apple && streaming
@@ -216,7 +225,7 @@ function renderHtml(page: EditorialSongPageData, title: string): string {
           <h1 id="song-title">${escapedTitle}</h1>
           <section class="overview" aria-labelledby="overview-title">
             <h2 id="overview-title">この曲について</h2>
-${paragraphs}
+${paragraphs}${sourceNote}
           </section>
           <section aria-label="この曲を聴く">${listening}${video}</section>
           ${related ? `<section aria-label="次に聴きたい曲"><ul>${related}</ul></section>` : ''}
