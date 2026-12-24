@@ -252,3 +252,67 @@ html:has(dialog:modal) main iframe,
 html:has(dialog[open]) main iframe {
   display: none;
 }
+
+/* ============================================================
+   クリスマス特別モード（5回タップで点灯・通常時は一切非表示）
+   ============================================================ */
+.christmas-mode {
+  background-color: #f8f3e8;
+}
+
+.christmas-header-trim {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    #8f2d28 0px,
+    #8f2d28 18px,
+    #c89f54 18px,
+    #c89f54 24px,
+    #2b4c3f 24px,
+    #2b4c3f 42px,
+    #c89f54 42px,
+    #c89f54 48px
+  );
+  opacity: 0.72;
+}
+
+.christmas-snow-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.christmas-snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(235, 224, 200, 0.65) 100%);
+  box-shadow: 0 0 6px rgba(255, 250, 240, 0.7);
+  animation-name: christmas-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes christmas-snow-fall {
+  0% {
+    transform: translate3d(0, -12px, 0);
+  }
+  50% {
+    transform: translate3d(14px, 50vh, 0);
+  }
+  100% {
+    transform: translate3d(-10px, calc(100vh + 20px), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow-layer {
+    display: none;
+  }
+}

@@ -125,6 +125,9 @@ interface SiteHeaderProps {
   onInstallFeedback?: (message: string) => void;
   isMyNoteOpen?: boolean;
   setlistCount?: number;
+  isChristmasMode?: boolean;
+  isChristmasView?: boolean;
+  onBrandTap?: () => void;
 }
 
 export const SiteHeader: React.FC<SiteHeaderProps> = ({
@@ -136,6 +139,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   onInstallFeedback,
   isMyNoteOpen = false,
   setlistCount,
+  isChristmasMode = false,
+  isChristmasView = false,
+  onBrandTap,
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuButton = React.useRef<HTMLButtonElement>(null);
@@ -227,7 +233,11 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           onClick={(e) => {
             if (isPlainLeftClick(e)) {
               e.preventDefault();
-              handleNavigate('home');
+              if ((isChristmasView || activeTab === 'home') && onBrandTap) {
+                onBrandTap();
+              } else {
+                handleNavigate('home');
+              }
             }
           }}
           className="flex items-center gap-1.5 sm:gap-2.5 text-left min-w-0 group no-underline text-inherit"
@@ -236,6 +246,16 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           <span className="min-w-0 overflow-hidden">
             <span className="block font-note-serif text-xs min-[380px]:text-[13px] sm:text-base font-bold tracking-normal sm:tracking-[.03em] leading-tight text-[#253331] group-hover:text-[#C83E2B] transition-colors min-w-0">
               <span className="whitespace-nowrap">115万キロの</span><wbr /><span className="whitespace-nowrap">ファンノート</span>
+              {isChristmasMode && (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  className="ml-1 inline-block h-3.5 w-3.5 align-text-top text-[#a47c2e]"
+                  fill="currentColor"
+                >
+                  <path d="M8 1l1.7 4.2L14 6.6l-3.4 2.8 1.1 4.4L8 11.4 4.3 13.8l1.1-4.4L2 6.6l4.3-1.4z" />
+                </svg>
+              )}
             </span>
             {' '}
             <span className="sr-only sm:not-sr-only sm:block text-[10.5px] text-[#68625C] min-w-0 wrap-anywhere whitespace-normal">
@@ -246,7 +266,12 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
 
         {/* Right: Current Corner + My Note + Notebook Menu */}
         <div className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2.5 shrink-0">
-          {activeTab !== 'home' && (
+          {isChristmasView ? (
+            <div className="hidden lg:flex items-center gap-1.5 rounded-full border border-[#d7c7af] bg-[#fffaf0] px-3 py-1.5 text-xs font-bold text-[#2b4c3f]">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#8f2d28]" aria-hidden="true" />
+              <span>楽曲提供・共作・コラボガイド</span>
+            </div>
+          ) : activeTab !== 'home' && (
             <div className="hidden lg:flex items-center gap-1.5 rounded-full border border-[#e7dfd0] bg-[#fffdf8] px-3 py-1.5 text-xs font-bold text-[#253331]">
               {!isInfoPage(activeTab) && <span className="text-[#C83E2B]">{currentNav.icon}</span>}
               <span>{isInfoPage(activeTab) ? infoPages[activeTab] : currentNav.label}</span>
@@ -320,7 +345,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                 {/* Vertical Stack of Content Items */}
                 <div className="flex flex-col gap-1.5 sm:gap-1">
                   {SITE_NAV_ITEMS.map((item) => {
-                    const isCurrent = activeTab === item.id;
+                    const isCurrent = !isChristmasView && activeTab === item.id;
                     return (
                       <a
                         key={item.id}
@@ -446,6 +471,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           {pwaInstall.statusMessage ?? ''}
         </p>
       </div>
+      {isChristmasMode && <div className="christmas-header-trim" aria-hidden="true" />}
     </header>
   );
 };

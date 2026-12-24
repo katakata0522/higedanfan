@@ -1,0 +1,409 @@
+/* ============================================================
+   聖夜のシークレットノート：絵本風クレヨン・クリスマスオープニング
+   ============================================================ */
+body.xmas-kurun-intro-active {
+  overflow: hidden;
+}
+
+.xmas-kurun-paper-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .34;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='xn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.62' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23xn)' opacity='.13'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+  z-index: 0;
+}
+.xmas-kurun-paper-grain > * {
+  position: relative;
+  z-index: 1;
+}
+
+.xmas-kurun-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  display: grid;
+  place-items: center;
+  padding: 28px 20px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #fdfaf2 0%, #f6eddd 62%, #ece0ca 100%);
+  transition: opacity .92s ease, visibility .92s ease, transform .96s cubic-bezier(.28,.08,.22,1);
+}
+.xmas-kurun-intro::after {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  border: 1px solid rgba(43, 76, 63, .28);
+  outline: 1px solid rgba(200, 159, 84, .36);
+  outline-offset: -6px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.xmas-kurun-intro.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-2.4%);
+  pointer-events: none;
+}
+
+/* そっと舞う紙粉の雪 */
+.xmas-kurun-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.xmas-snow-speck {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: rgba(255, 253, 248, .92);
+  box-shadow: 0 0 0 1px rgba(137, 169, 191, .28);
+  animation: xmasSnowSpeckDrift linear infinite;
+}
+.xmas-snow-speck--1 { left: 14%; width: 6px; height: 6px; animation-duration: 9.5s; animation-delay: -1.2s; opacity: .75; }
+.xmas-snow-speck--2 { left: 32%; width: 4px; height: 4px; animation-duration: 12.2s; animation-delay: -4.8s; opacity: .60; }
+.xmas-snow-speck--3 { left: 56%; width: 5px; height: 5px; animation-duration: 10.8s; animation-delay: -3.1s; opacity: .66; }
+.xmas-snow-speck--4 { left: 74%; width: 6px; height: 6px; animation-duration: 11.6s; animation-delay: -6.2s; opacity: .70; }
+.xmas-snow-speck--5 { left: 88%; width: 4.5px; height: 4.5px; animation-duration: 13.4s; animation-delay: -2.4s; opacity: .55; }
+
+.xmas-kurun-skip {
+  position: absolute;
+  top: clamp(24px, 4.4vh, 46px);
+  right: clamp(24px, 5vw, 68px);
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  background: transparent;
+  color: #253331;
+  border: 0;
+  border-bottom: 1px solid #5c5346;
+  cursor: pointer;
+  padding: 7px 6px;
+  font-family: var(--fan-ui-font);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  z-index: 3;
+  transition: color .2s ease, border-color .2s ease;
+}
+.xmas-kurun-skip:hover {
+  color: #8f2d28;
+  border-color: #8f2d28;
+}
+
+.xmas-kurun-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 860px;
+  transform: translateY(2%);
+}
+
+/* 下：髭くるん */
+.xmas-kurun-art {
+  width: min(76vw, 590px);
+  margin: clamp(18px, 3vh, 32px) 0 0;
+  overflow: visible;
+  filter: drop-shadow(0 6px 0 rgba(143, 108, 56, .08));
+  transform-origin: center 54%;
+}
+.xmas-kurun-intro.is-playing .xmas-kurun-art {
+  animation: xmasKurunArtSpring .54s 3.30s cubic-bezier(.34,1.56,.64,1) both;
+}
+
+.xmas-kurun-mask-body {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 122;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100.5;
+  stroke-dashoffset: 100.5;
+}
+.xmas-kurun-mask-curl {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 50;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100.5;
+  stroke-dashoffset: 100.5;
+}
+.xmas-kurun-intro.is-playing .xmas-kurun-body-left {
+  animation: xmasKurunInkDraw .54s 0s cubic-bezier(.22,.62,.36,1) forwards;
+}
+.xmas-kurun-intro.is-playing .xmas-kurun-body-right {
+  animation: xmasKurunInkDraw .54s .02s cubic-bezier(.22,.62,.36,1) forwards;
+}
+.xmas-kurun-intro.is-playing .xmas-kurun-curl-left {
+  animation: xmasKurunInkDraw .76s .28s cubic-bezier(.24,.52,.28,1) forwards;
+}
+.xmas-kurun-intro.is-playing .xmas-kurun-curl-right {
+  animation: xmasKurunInkDraw .76s .30s cubic-bezier(.24,.52,.28,1) forwards;
+}
+
+.xmas-kurun-heart {
+  transform-origin: 370px 104px;
+  opacity: 0;
+}
+.xmas-kurun-intro.is-playing .xmas-kurun-heart {
+  animation: xmasKurunPopIn .56s 3.30s cubic-bezier(.34,1.56,.64,1) both;
+}
+
+.xmas-kurun-spark {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.xmas-kurun-intro.is-playing .xmas-kurun-spark {
+  animation:
+    xmasKurunPopIn .48s 3.38s cubic-bezier(.34,1.56,.64,1) both,
+    xmasKurunSmallWiggle 3.1s 3.90s infinite alternate ease-in-out;
+}
+.xmas-kurun-intro.is-playing .xmas-kurun-spark.delay {
+  animation-delay: 3.48s, 4.00s;
+}
+
+/* 上：タイトル（「聖夜」の真ん中あたりにサンタ帽がふわりと乗る） */
+.xmas-kurun-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding-top: 1.55em;
+  text-align: center;
+  font-family: var(--fan-note-font);
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 600;
+  font-synthesis-weight: none;
+  letter-spacing: .09em;
+  line-height: 1.32;
+}
+
+.xmas-title-seiya-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.xmas-title-seiya {
+  display: inline-block;
+  color: #254437;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+}
+.xmas-kurun-intro.is-playing .xmas-title-seiya {
+  animation: xmasBrushReveal .74s 1.12s cubic-bezier(.24, .12, .22, 1) both;
+}
+
+.xmas-title-secret {
+  display: block;
+  margin-top: .16em;
+  color: #9b2c26;
+  font-size: .88em;
+  letter-spacing: .07em;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+}
+.xmas-kurun-intro.is-playing .xmas-title-secret {
+  animation: xmasBrushReveal .84s 1.78s cubic-bezier(.24, .12, .22, 1) both;
+}
+
+/* 「聖夜」の真ん中に被せるサンタ帽（em基準なのでPC・スマホで常に同じ位置関係） */
+.xmas-santa-hat {
+  position: absolute;
+  bottom: 76%;
+  left: 6%;
+  width: 2.3em;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 45% 84%;
+  transform: rotate(-5deg);
+  opacity: 0;
+  filter: drop-shadow(0 3px 0 rgba(88, 58, 36, .08));
+}
+.xmas-kurun-intro.is-playing .xmas-santa-hat {
+  animation: xmasHatLand .72s 2.72s cubic-bezier(.24, 1.32, .42, 1) both;
+}
+
+.xmas-santa-hat-pom {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+.xmas-kurun-intro.is-playing .xmas-santa-hat-pom {
+  animation: xmasPomSway 2.6s 3.50s infinite alternate ease-in-out;
+}
+
+.xmas-hat-twinkle {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.xmas-kurun-intro.is-playing .xmas-hat-twinkle {
+  animation:
+    xmasKurunPopIn .50s 3.24s cubic-bezier(.34,1.56,.64,1) both,
+    xmasTwinklePulse 2.4s 3.80s infinite alternate ease-in-out;
+}
+
+.xmas-kurun-loading {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(43, 76, 63, .10);
+}
+.xmas-kurun-loading span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #2b4c3f 0%, #c89f54 52%, #b5382e 100%);
+  width: 0;
+}
+.xmas-kurun-intro.is-playing .xmas-kurun-loading span {
+  animation: xmasKurunProgress 4.6s linear forwards;
+}
+
+.xmas-kurun-doodle {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+.xmas-kurun-snowflake {
+  left: clamp(24px, 9.5vw, 148px);
+  top: clamp(68px, 20vh, 188px);
+  width: 68px;
+  opacity: .68;
+  animation: xmasKurunSmallWiggle 5.4s ease-in-out infinite alternate;
+}
+.xmas-kurun-tree {
+  right: clamp(22px, 9vw, 142px);
+  top: clamp(92px, 22vh, 198px);
+  width: 82px;
+  opacity: .76;
+  animation: xmasKurunSmallWiggle 5.8s -2.1s ease-in-out infinite alternate;
+}
+.xmas-kurun-gift {
+  left: clamp(22px, 8vw, 124px);
+  bottom: clamp(40px, 10vh, 104px);
+  width: 78px;
+  opacity: .78;
+  animation: xmasKurunFloat 4.8s ease-in-out infinite alternate;
+}
+.xmas-kurun-holly {
+  right: clamp(22px, 8.2vw, 128px);
+  bottom: clamp(44px, 11vh, 108px);
+  width: 92px;
+  opacity: .74;
+  transform: rotate(-6deg);
+  animation: xmasKurunSmallWiggle 5.4s -1.2s ease-in-out infinite alternate;
+}
+
+.xmas-kurun-intro.is-static .xmas-kurun-mask-body,
+.xmas-kurun-intro.is-static .xmas-kurun-mask-curl { stroke-dashoffset: 0; }
+.xmas-kurun-intro.is-static .xmas-title-seiya,
+.xmas-kurun-intro.is-static .xmas-title-secret {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  animation: none;
+}
+.xmas-kurun-intro.is-static .xmas-santa-hat {
+  opacity: 1;
+  transform: rotate(-5deg);
+  animation: none;
+}
+.xmas-kurun-intro.is-static .xmas-hat-twinkle,
+.xmas-kurun-intro.is-static .xmas-kurun-heart,
+.xmas-kurun-intro.is-static .xmas-kurun-spark { opacity: 1; animation: none; }
+.xmas-kurun-intro.is-static .xmas-kurun-loading span { width: 100%; animation: none; }
+
+@keyframes xmasSnowSpeckDrift {
+  0% { transform: translate3d(0, -10px, 0); }
+  50% { transform: translate3d(14px, 52vh, 0); }
+  100% { transform: translate3d(-10px, 104vh, 0); }
+}
+@keyframes xmasKurunFloat {
+  from { transform: translateY(0) rotate(-3deg); }
+  to { transform: translateY(-7px) rotate(1.5deg); }
+}
+@keyframes xmasKurunInkDraw {
+  from { stroke-dashoffset: 100.5; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes xmasBrushReveal {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateY(6px); }
+  18% { opacity: 1; }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); transform: translateY(0); }
+}
+@keyframes xmasHatLand {
+  0% { opacity: 0; transform: translateY(-28px) rotate(-16deg) scale(.76); }
+  55% { opacity: 1; transform: translateY(4px) rotate(-1deg) scale(1.05, .94); }
+  78% { opacity: 1; transform: translateY(-3px) rotate(-7deg) scale(.98, 1.03); }
+  100% { opacity: 1; transform: translateY(0) rotate(-5deg) scale(1); }
+}
+@keyframes xmasPomSway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(5deg); }
+}
+@keyframes xmasTwinklePulse {
+  from { opacity: .65; transform: scale(.92); }
+  to { opacity: 1; transform: scale(1.1); }
+}
+@keyframes xmasKurunPopIn {
+  0% { opacity: 0; transform: scale(.32) rotate(-14deg); }
+  68% { opacity: 1; transform: scale(1.14) rotate(3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes xmasKurunArtSpring {
+  0% { transform: scale(1) rotate(0); }
+  45% { transform: scale(1.03) rotate(-.7deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes xmasKurunSmallWiggle {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(6deg); }
+}
+@keyframes xmasKurunProgress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@media (max-width: 680px) {
+  .xmas-kurun-intro { padding: 20px 14px; }
+  .xmas-kurun-intro::after { inset: 12px; }
+  .xmas-kurun-art {
+    width: min(86vw, 440px);
+    margin-top: 16px;
+  }
+  .xmas-kurun-title {
+    margin: 0;
+    padding-top: 1.45em;
+    font-size: clamp(24px, 6.8vw, 34px);
+    letter-spacing: .06em;
+  }
+  .xmas-kurun-snowflake { left: 16px; top: 72px; width: 48px; }
+  .xmas-kurun-tree { right: 14px; top: 88px; width: 56px; }
+  .xmas-kurun-gift { left: 14px; bottom: 34px; width: 54px; }
+  .xmas-kurun-holly { right: 14px; bottom: 40px; width: 66px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-kurun-snow { display: none; }
+  .xmas-kurun-doodle,
+  .xmas-kurun-intro.is-playing .xmas-kurun-art,
+  .xmas-kurun-intro.is-playing .xmas-title-seiya,
+  .xmas-kurun-intro.is-playing .xmas-title-secret,
+  .xmas-kurun-intro.is-playing .xmas-santa-hat,
+  .xmas-kurun-intro.is-playing .xmas-santa-hat-pom,
+  .xmas-kurun-intro.is-playing .xmas-hat-twinkle,
+  .xmas-kurun-intro.is-playing .xmas-kurun-heart,
+  .xmas-kurun-intro.is-playing .xmas-kurun-spark,
+  .xmas-kurun-intro.is-playing .xmas-kurun-loading span {
+    animation: none !important;
+  }
+}

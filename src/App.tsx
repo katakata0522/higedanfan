@@ -17,6 +17,14 @@ import {
   tabPath,
 } from './config/siteFeatures';
 import { HomePage } from './components/home/HomePage';
+import { ChristmasSnowOverlay } from './christmas/ChristmasSnowOverlay';
+import {
+  advanceTapSequence,
+  INITIAL_TAP_SEQUENCE_STATE,
+  readChristmasMode,
+  writeChristmasMode,
+} from './christmas/christmasMode';
+import { CHRISTMAS_SONG_BY_ID } from './christmas/christmasSongs';
 import { isKurunIntroSeen, markKurunIntroSeen } from './utils/kurunIntroState';
 import { useFanRecords } from './hooks/useFanRecords';
 import { SiteHeader, ActiveFeatureTab, type SiteTab, SITE_NAV_ITEMS } from './components/SiteHeader';
@@ -83,6 +91,30 @@ const QuizSection = React.lazy(() =>
   import('./components/QuizSection').then(module => ({default: module.QuizSection}))
 );
 const InfoPage = React.lazy(() => import('./components/info/InfoPage'));
+const ChristmasLandingPage = React.lazy(() =>
+  import('./christmas/ChristmasLandingPage').then(module => ({ default: module.ChristmasLandingPage }))
+);
+const ChristmasHubPage = React.lazy(() =>
+  import('./christmas/ChristmasHubPage').then(module => ({ default: module.ChristmasHubPage }))
+);
+const ChristmasSongPage = React.lazy(() =>
+  import('./christmas/ChristmasSongPage').then(module => ({ default: module.ChristmasSongPage }))
+);
+const ChristmasKurunIntroOverlay = React.lazy(() =>
+  import('./christmas/ChristmasKurunIntroOverlay').then(module => ({ default: module.ChristmasKurunIntroOverlay }))
+);
+
+type ChristmasView = null | { kind: 'landing' } | { kind: 'provided' } | { kind: 'song'; songId: string };
+
+function readChristmasViewFromHash(hash: string): ChristmasView {
+  const parts = hash.slice(1).split('/');
+  if (parts[0] !== 'christmas') return null;
+  if (parts[1] === 'provided') return { kind: 'provided' };
+  if (parts[1] === 'songs' && parts[2] && CHRISTMAS_SONG_BY_ID.has(parts[2])) {
+    return { kind: 'song', songId: parts[2] };
+  }
+  return { kind: 'landing' };
+}
 
 const FEATURE_TAB_META: Record<ActiveFeatureTab, { title: string; description: string }> = {
   home: HOME_PAGE_META,
@@ -147,6 +179,11 @@ function readLocation(): { tab: SiteTab; songId: string | null } {
 export default function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeFeatureTab, setActiveFeatureTab] = useState<SiteTab>(() => readLocation().tab);
+  const [christmasView, setChristmasView] = useState<ChristmasView>(() => readChristmasViewFromHash(window.location.hash));
+  const [isChristmasMode, setIsChristmasMode] = useState<boolean>(() =>
+    readChristmasMode() || readChristmasViewFromHash(window.location.hash) !== null
+  );
+  const brandTapRef = React.useRef(INITIAL_TAP_SEQUENCE_STATE);
   const [activityVisit, setActivityVisit] = useState(0);
   const prevTabRef = React.useRef<SiteTab>(activeFeatureTab);
   const pendingFocusTabRef = React.useRef<SiteTab | null>(null);
@@ -155,11 +192,25 @@ export default function App() {
   const [isIntroOpen, setIsIntroOpen] = useState<boolean>(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('intro') === '1') return true;
+    if (readChristmasViewFromHash(window.location.hash) !== null) return false;
     const initial = readLocation();
     return initial.tab === 'home' && !initial.songId && !isKurunIntroSeen();
   });
   const [hasOpenedIntro, setHasOpenedIntro] = useState<boolean>(() => isIntroOpen);
   const [introReplayToken, setIntroReplayToken] = useState(0);
+  const [isChristmasIntroOpen, setIsChristmasIntroOpen] = useState(false);
+  const [hasOpenedChristmasIntro, setHasOpenedChristmasIntro] = useState(false);
+  const [christmasIntroReplayToken, setChristmasIntroReplayToken] = useState(0);
+
+  const handleCloseChristmasIntro = React.useCallback(() => {
+    setIsChristmasIntroOpen(false);
+  }, []);
+
+  const handleReplayChristmasIntro = React.useCallback(() => {
+    setHasOpenedChristmasIntro(true);
+    setChristmasIntroReplayToken((n) => n + 1);
+    setIsChristmasIntroOpen(true);
+  }, []);
 
   const handleCloseIntro = React.useCallback(() => {
     markKurunIntroSeen();
@@ -195,6 +246,18 @@ export default function App() {
 
   useEffect(() => {
     const restore = (event?: Event) => {
+      const nextChristmas = readChristmasViewFromHash(window.location.hash);
+      if (nextChristmas) {
+        setIsChristmasMode(true);
+        writeChristmasMode(true);
+        setChristmasView(nextChristmas);
+        setActiveFeatureTab('home');
+        prevTabRef.current = 'home';
+        pendingFocusTabRef.current = 'home';
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        return;
+      }
+      setChristmasView(null);
       if (isUnpublishedHash(window.location.hash.slice(1).split('/')[0])) {
         window.history.replaceState(null, '', `${import.meta.env.BASE_URL}#home`);
       }
@@ -244,6 +307,7 @@ export default function App() {
 
   const handleSelectTab = React.useCallback((tab: SiteTab, eraPreset: EraTag | 'all' = 'all') => {
     clearGuideReturnState();
+    setChristmasView(null);
     prevTabRef.current = tab;
     pendingFocusTabRef.current = tab;
     setDiscographyEraPreset(eraPreset);
@@ -259,7 +323,109 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [activeFeatureTab]);
 
+  const handleOpenChristmas = React.useCallback(() => {
+    setIsChristmasMode(true);
+    writeChristmasMode(true);
+    setChristmasView({ kind: 'landing' });
+    setActiveFeatureTab('home');
+    prevTabRef.current = 'home';
+    pendingFocusTabRef.current = 'home';
+    window.history.pushState(null, '', `${import.meta.env.BASE_URL}#christmas`);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  const handleOpenChristmasProvided = React.useCallback(() => {
+    setIsChristmasMode(true);
+    writeChristmasMode(true);
+    setChristmasView({ kind: 'provided' });
+    setActiveFeatureTab('home');
+    prevTabRef.current = 'home';
+    pendingFocusTabRef.current = 'home';
+    window.history.pushState(null, '', `${import.meta.env.BASE_URL}#christmas/provided`);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  const handleExitChristmas = React.useCallback(() => {
+    writeChristmasMode(false);
+    setIsChristmasMode(false);
+    setIsChristmasIntroOpen(false);
+    setChristmasView(null);
+    brandTapRef.current = INITIAL_TAP_SEQUENCE_STATE;
+    if (window.location.hash.startsWith('#christmas')) {
+      window.history.pushState(null, '', tabPath('home', import.meta.env.BASE_URL));
+    }
+    setActiveFeatureTab('home');
+    prevTabRef.current = 'home';
+    showToast('いつものノートに戻しました。');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [showToast]);
+
+  const handleBrandTap = React.useCallback(() => {
+    if (christmasView?.kind === 'provided' || christmasView?.kind === 'song') {
+      brandTapRef.current = INITIAL_TAP_SEQUENCE_STATE;
+      handleOpenChristmas();
+      return;
+    }
+    const result = advanceTapSequence(brandTapRef.current, Date.now());
+    brandTapRef.current = result.nextState;
+    if (!result.triggered) return;
+
+    if (christmasView?.kind === 'landing') {
+      handleExitChristmas();
+      handleReplayIntro();
+      return;
+    }
+
+    handleOpenChristmas();
+    handleReplayChristmasIntro();
+    showToast('メリークリスマス！特別ページが開きました。');
+  }, [christmasView, handleExitChristmas, handleOpenChristmas, handleReplayChristmasIntro, handleReplayIntro, showToast]);
+
+  const handleSelectChristmasSong = React.useCallback((songId: string) => {
+    if (!CHRISTMAS_SONG_BY_ID.has(songId)) {
+      handleOpenChristmas();
+      return;
+    }
+    setIsChristmasMode(true);
+    writeChristmasMode(true);
+    setChristmasView({ kind: 'song', songId });
+    setActiveFeatureTab('home');
+    prevTabRef.current = 'home';
+    pendingFocusTabRef.current = 'home';
+    window.history.pushState(null, '', `${import.meta.env.BASE_URL}#christmas/songs/${songId}`);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [handleOpenChristmas]);
+
   useEffect(() => {
+    if (christmasView?.kind === 'song') {
+      const song = CHRISTMAS_SONG_BY_ID.get(christmasView.songId);
+      if (song) {
+        const title = `${song.title}（${song.artist}）｜楽曲提供・共作・コラボガイド｜${SITE_FULL_TITLE}`;
+        document.title = title;
+        updateMetaContent('meta[name="description"]', song.overview[0] ?? HOME_PAGE_META.description);
+        updateMetaContent('meta[property="og:title"]', title);
+        updateMetaContent('meta[name="twitter:title"]', title);
+        return;
+      }
+    }
+    if (christmasView?.kind === 'provided') {
+      const title = `楽曲提供・共作・コラボガイド｜${SITE_FULL_TITLE}`;
+      const desc = 'Official髭男dismの楽曲提供・共作・コラボ・山根万理奈さんとの共演作11曲を紙面テイストで辿るクリスマス特別ページ。';
+      document.title = title;
+      updateMetaContent('meta[name="description"]', desc);
+      updateMetaContent('meta[property="og:title"]', title);
+      updateMetaContent('meta[name="twitter:title"]', title);
+      return;
+    }
+    if (christmasView?.kind === 'landing') {
+      const title = `聖夜のシークレットノート｜${SITE_FULL_TITLE}`;
+      const desc = 'いつものノートのすぐ隣にある、クリスマスだけのもう一冊のノート。';
+      document.title = title;
+      updateMetaContent('meta[name="description"]', desc);
+      updateMetaContent('meta[property="og:title"]', title);
+      updateMetaContent('meta[name="twitter:title"]', title);
+      return;
+    }
     const meta = isInfoPage(activeFeatureTab)
       ? {
           title: `${infoPages[activeFeatureTab]}｜115万キロのファンノート — Official髭男dism 非公式ファンサイト`,
@@ -275,7 +441,7 @@ export default function App() {
     updateMetaContent('meta[name="twitter:title"]', meta.title);
     updateMetaContent('meta[name="twitter:description"]', meta.description);
     document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.setAttribute('href', canonical);
-  }, [activeFeatureTab]);
+  }, [activeFeatureTab, christmasView]);
 
   const records = useFanRecords(showToast);
   const selectSong = React.useCallback((id: string | null) => {
@@ -424,8 +590,11 @@ export default function App() {
     showToast(`「${currentTitle}」を保存したまま、「${created.title}」を作成して「${song.title}」を追加しました！`);
   }, [songs, records, setlist, quickAddSetlistId, updateQuickAddTarget, showToast]);
 
+  const anyIntroOpen = isIntroOpen || isChristmasIntroOpen;
+
   return (
-    <div className="min-h-screen flex flex-col notebook-canvas text-[#253331]">
+    <div className={`min-h-screen flex flex-col notebook-canvas text-[#253331]${isChristmasMode || christmasView ? ' christmas-mode' : ''}`}>
+      {(isChristmasMode || christmasView) && <ChristmasSnowOverlay />}
       {hasOpenedIntro && (
         <ErrorBoundary fallback={null}>
           <React.Suspense fallback={null}>
@@ -437,10 +606,21 @@ export default function App() {
           </React.Suspense>
         </ErrorBoundary>
       )}
+      {hasOpenedChristmasIntro && (
+        <ErrorBoundary fallback={null}>
+          <React.Suspense fallback={null}>
+            <ChristmasKurunIntroOverlay
+              isOpen={isChristmasIntroOpen}
+              replayToken={christmasIntroReplayToken}
+              onClose={handleCloseChristmasIntro}
+            />
+          </React.Suspense>
+        </ErrorBoundary>
+      )}
       <div
         className="flex flex-1 flex-col"
-        aria-hidden={isIntroOpen || undefined}
-        inert={isIntroOpen || undefined}
+        aria-hidden={anyIntroOpen || undefined}
+        inert={anyIntroOpen || undefined}
       >
       <a href="#top" className="skip-link" onClick={event => {
         if (!isPlainLeftClick(event) || !mainRef.current) return;
@@ -466,6 +646,9 @@ export default function App() {
         onInstallFeedback={showToast}
         isMyNoteOpen={isMyNoteOpen}
         setlistCount={setlist.length}
+        isChristmasMode={isChristmasMode || christmasView !== null}
+        isChristmasView={christmasView !== null && christmasView.kind !== 'landing'}
+        onBrandTap={handleBrandTap}
       />
 
       {/* Main Content Area Protected by ErrorBoundary */}
@@ -475,10 +658,33 @@ export default function App() {
           id="top"
           tabIndex={-1}
           aria-hidden={isMenuOpen || undefined}
-          inert={isIntroOpen || isMenuOpen || undefined}
+          inert={anyIntroOpen || isMenuOpen || undefined}
           className="flex-1 scroll-mt-16 outline-none"
         >
-          {activeFeatureTab === 'home' ? (
+          {christmasView !== null ? (
+            <React.Suspense fallback={<div role="status" aria-label="読み込み中" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 min-h-[50vh]"><span className="text-sm text-[#57534E]">読み込み中…</span></div>}>
+              {christmasView.kind === 'song' && CHRISTMAS_SONG_BY_ID.get(christmasView.songId) ? (
+                <ChristmasSongPage
+                  song={CHRISTMAS_SONG_BY_ID.get(christmasView.songId)!}
+                  onBackToHub={handleOpenChristmasProvided}
+                  onSelectChristmasSong={handleSelectChristmasSong}
+                  onBackToHome={handleExitChristmas}
+                />
+              ) : christmasView.kind === 'provided' ? (
+                <ChristmasHubPage
+                  onSelectSong={handleSelectChristmasSong}
+                  onBackToLanding={handleOpenChristmas}
+                  onExitChristmas={handleExitChristmas}
+                />
+              ) : (
+                <ChristmasLandingPage
+                  onOpenProvidedGuide={handleOpenChristmasProvided}
+                  onExitChristmas={handleExitChristmas}
+                  onReplayChristmasIntro={handleReplayChristmasIntro}
+                />
+              )}
+            </React.Suspense>
+          ) : activeFeatureTab === 'home' ? (
             <HomePage
               songs={songs}
               onSelectTab={handleSelectTab}
@@ -623,7 +829,7 @@ export default function App() {
       {/* Clean Archival Notebook Footer */}
       <footer
         aria-hidden={isMenuOpen || undefined}
-        inert={isIntroOpen || isMenuOpen || undefined}
+        inert={anyIntroOpen || isMenuOpen || undefined}
         className="border-t border-[#e2d8c5] bg-[#f4efe4]/90 py-8 mt-8"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-1.5 text-xs text-[#57534E]">
