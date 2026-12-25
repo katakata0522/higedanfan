@@ -109,7 +109,7 @@ export const CHRISTMAS_SONGS: readonly ChristmasSong[] = [
       citeUrl: 'https://www.uta-net.com/song/237383/',
     },
     overview: [
-      '華やかなピアノと弾むバンドサウンドが、旅立ちの高揚感を連れてくる。「TRAVEL FANTASISTA」は、有安杏果の1stソロアルバム『ココロノオト』に収められたポップナンバー。藤原聡にとって、他のアーティストへ初めて作詞・作曲を手がけた記念すべき提供曲として知られている。',
+      '華やかなピアノと弾むバンドサウンドが、旅立ちの高揚感を連れてくる。「TRAVEL FANTASISTA」は、有安杏果の1stソロアルバム『ココロノオト』に収められたポップナンバー。藤原聡にとって、他のアーティストの単独作品へ初めて作詞・作曲を手がけた記念すべき提供曲として知られている。',
       '実現のきっかけは、普段からOfficial髭男dismの音楽を聴いていた有安からのオファーだったという。制作にあたっては直接打ち合わせを行い、好きな言葉や普段聴いている音楽、間奏のイメージまで丁寧に共有したうえで形になった。',
       '編曲と演奏もOfficial髭男dismの4人全員が担当し、レコーディングを共にした。バンドのファンキーな呼吸と有安の真っすぐな歌声が重なり合い、インディーズ期ならではの勢いと親しさが弾けている。',
     ],
@@ -260,14 +260,14 @@ export const CHRISTMAS_SONGS: readonly ChristmasSong[] = [
     youtubeVideoId: 'e4xyoYIfJTQ',
     youtubeDescription: '鈴木愛理 公式ミュージックビデオ',
     feature: {
-      text: '甘い音で惑わせないで\n半端な言葉は要らない！',
+      text: 'Break it down it down it down そしてwake me up wake me up\n甘い音で惑わせないで',
       credit: '— 鈴木愛理「Break it down」（作詞：藤原聡）',
       kind: 'lyric-quote',
       citeUrl: 'https://www.uta-net.com/song/279160/',
     },
     overview: [
       '軽やかなカッティングギターと洗練された鍵盤が、恋に揺れる心のテンポを描き出す。「Break it down」は、鈴木愛理の2ndアルバム『i』に収録されたナンバー。作詞・作曲を藤原聡、編曲をOfficial髭男dismが手がけている。',
-      'もともとヒゲダンの音楽を好んで聴いていた鈴木が、自身のラジオ番組にメンバーを迎えた縁から実現したコラボ。アルバムの情報解禁前からライブツアーで先行披露されており、鈴木はインタビューで「贅沢極まりない曲にしていただいた」と振り返っている。',
+      'もともとヒゲダンの音楽を好んで聴いていた鈴木が、自身のラジオ番組にメンバーを迎えた縁から実現したコラボ。アルバムの情報解禁前からライブツアーで先行披露されており、鈴木はインタビューで「ぜいたく極まりない感じの曲にしていただいて…！」と振り返っている。',
       '真っすぐすぎず少し遠回しな言葉で切り取る片思いの情景と、間奏前に訪れる心地よい転調が聴きどころ。歌の艶やかさとバンドの遊び心が美しく重なる仕上がりになっている。',
     ],
     related: [
@@ -291,7 +291,7 @@ export const CHRISTMAS_SONGS: readonly ChristmasSong[] = [
         url: 'https://hominis.media/category/musician/post4727/',
       },
       {
-        label: 'Real Sound 鈴木愛理『i』紹介記事',
+        label: 'Real Sound 藤原聡の提供曲コラム',
         purpose: '楽曲のアレンジと表現の魅力',
         url: 'https://realsound.jp/2019/12/post-465001.html',
       },
@@ -402,7 +402,7 @@ export const CHRISTMAS_SONGS: readonly ChristmasSong[] = [
     categoryLabel: '客演・コラボ',
     roleSummary: 'ゲストボーカル・作詞',
     memberLabel: '藤原聡',
-    credits: 'プロデュース：KERENMI（蔦谷好位置） ／ 歌唱：藤原聡',
+    credits: '作詞：藤原聡 ／ 作曲・編曲・プロデュース：KERENMI（蔦谷好位置） ／ 歌唱：藤原聡',
     tieUp: 'ABEMA『月とオオカミちゃんには騙されない』挿入歌（2020年）',
     appleArtwork: {
       trackId: '1495151021',
@@ -498,7 +498,7 @@ export const CHRISTMAS_SONGS: readonly ChristmasSong[] = [
     youtubeVideoId: 'pYOO6rGXgfo',
     youtubeDescription: 'ゆず 公式ミュージックビデオ',
     feature: {
-      text: '楽園と誰かが呼んだってぎこちなくて\n冷たくともいざ飛び込む派手にやろう！',
+      text: 'ビジネスライクな美辞麗句ばっかじゃ微塵も通じない\n地獄の様な勾配見下ろして',
       credit: '— ゆず「RAKUEN」（作詞：北川悠仁・藤原聡）',
       kind: 'lyric-quote',
       citeUrl: 'https://www.uta-net.com/song/320776/',
@@ -506,7 +506,7 @@ export const CHRISTMAS_SONGS: readonly ChristmasSong[] = [
     overview: [
       '勢いよく弾むリズムに、ゆずの開放感あふれるハーモニーが重なる。「RAKUEN」は、2022年発売のアルバム『SEES』に収められたアップテンポナンバーで、楽天モバイルのタイアップソングとしても広く届けられた。',
       '始まりは数年前に行われた北川悠仁、藤原聡、蔦谷好位置の3人の食事会だったという。のちにオンラインでのやり取りを通じてタイトルや方向性を固め、各自が持ち寄った歌詞やフレーズをぶつけ合いながら仕上げられた。藤原にとって、作詞・作曲ともに初めての本格的な共作体験になったとコメントしている。',
-      '制作中盤からはアレンジャーとしてUTAも加わり、R&Bやファンク、EDMの要素が躍る華やかなサウンドへ昇華された。北川悠仁も「今までのゆずになかった新しい世界観を楽しんでほしい」と語った、世代を超えたコラボレーションの結晶。',
+      '制作中盤からはアレンジャーとしてUTAも加わり、R&Bやファンク、EDMの要素が躍る華やかなサウンドへ昇華された。北川悠仁も「今までのゆずの楽曲になかった新たな世界観を楽しんでもらえたら嬉しいです」と語った、世代を超えたコラボレーションの結晶。',
     ],
     related: [
       {
@@ -565,7 +565,7 @@ export const CHRISTMAS_SONGS: readonly ChristmasSong[] = [
     categoryLabel: '客演・コラボ',
     roleSummary: 'ゲストボーカル・ピアノ',
     memberLabel: '藤原聡',
-    credits: '客演・ボーカル・後半ピアノ：藤原聡（Official髭男dism）',
+    credits: '作詞・作曲：Taka・Dan Lancaster・Mike Duce ／ 客演・ボーカル・後半ピアノ：藤原聡（Official髭男dism）',
     appleArtwork: {
       trackId: '1631260964',
       albumName: 'Luxury Disease',
@@ -577,7 +577,7 @@ export const CHRISTMAS_SONGS: readonly ChristmasSong[] = [
       amazonUrl: 'https://music.amazon.co.jp/albums/B0B4V8PL98?trackAsin=B0B4VGZ5ZK',
     },
     feature: {
-      text: '今までずっと 傷ついて止まって\n泣いては誤魔化してた日々はもういらない',
+      text: '今までずっと傷ついて止まって泣いては誤魔化してた\n日々はもういらない',
       credit: '— ONE OK ROCK「Gravity (feat. Satoshi Fujihara)」（作詞：Taka・Dan Lancaster・Mike Duce）',
       kind: 'lyric-quote',
       citeUrl: 'https://www.uta-net.com/song/324881/',
@@ -649,7 +649,7 @@ export const CHRISTMAS_SONGS: readonly ChristmasSong[] = [
     youtubeVideoId: 'QjegbL1K3uE',
     youtubeDescription: 'TAIKING 公式ミュージックビデオ',
     feature: {
-      text: 'ほんのすこしでもいい それでもいい\nI wish you a lovely day',
+      text: '影は伸びてく 月と話して\n愛を語ればいいんじゃない',
       credit: '— TAIKING「Everyday (feat. 藤原聡)」（作詞：TAIKING）',
       kind: 'lyric-quote',
       citeUrl: 'https://s.awa.fm/track/611125ad1703327e8c89',
@@ -721,7 +721,7 @@ export const CHRISTMAS_SONGS: readonly ChristmasSong[] = [
     youtubeVideoId: 'AyxNPS-4To0',
     youtubeDescription: '龍が如くスタジオ 公式リリックビデオ',
     feature: {
-      text: "I found a place where I'm not alone\nStranger Than Heaven",
+      text: "I found a place where I'm not alone\nTore down the gates, took all my pain and made a weapon",
       credit: '— Snoop Dogg, Tori Kelly, 藤原聡 & Ado「STRANGER THAN HEAVEN」（作詞：藤原聡 ほか）',
       kind: 'lyric-quote',
       citeUrl: 'https://www.youtube.com/watch?v=AyxNPS-4To0',

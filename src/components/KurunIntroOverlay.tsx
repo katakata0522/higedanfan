@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { IntroEntranceMode } from '../christmas/christmasMode';
 import {
   isKurunIntroSeen,
   KURUN_INTRO_SEEN_KEY,
@@ -11,6 +12,8 @@ export { isKurunIntroSeen, KURUN_INTRO_SEEN_KEY, markKurunIntroSeen };
 const INTRO_TOTAL_MS = 5700;
 const INTRO_LEAVE_MS = 1150;
 const INTRO_STATIC_MS = 1100;
+const INTRO_ENTER_BLOOM_SWAP_MS = 430;
+const INTRO_ENTER_BLOOM_PLAY_MS = 540;
 
 const CRAYON_A_PATHS = [
   'M13 16 L22 8 L22 46',
@@ -45,13 +48,21 @@ const CRAYON_B_PATHS = [
 interface KurunIntroOverlayProps {
   isOpen: boolean;
   replayToken: number;
+  entranceMode?: IntroEntranceMode;
+  onVeilCovered?: () => void;
   onClose: () => void;
 }
 
-type IntroPhase = 'idle' | 'playing' | 'static' | 'leaving';
+type IntroPhase = 'idle' | 'entering' | 'playing' | 'static' | 'leaving';
 
 /** First-visit crayon reveal & curly-mustache ("ひげくるん") opening overlay. */
-export function KurunIntroOverlay({ isOpen, replayToken, onClose }: KurunIntroOverlayProps) {
+export function KurunIntroOverlay({
+  isOpen,
+  replayToken,
+  entranceMode = 'instant',
+  onVeilCovered,
+  onClose,
+}: KurunIntroOverlayProps) {
   const [phase, setPhase] = useState<IntroPhase>('idle');
   const overlayRef = useRef<HTMLDivElement>(null);
   const skipBtnRef = useRef<HTMLButtonElement>(null);
@@ -62,8 +73,17 @@ export function KurunIntroOverlay({ isOpen, replayToken, onClose }: KurunIntroOv
   const timersRef = useRef<Set<number>>(new Set());
   const rafRef = useRef<number | null>(null);
   const isClosingRef = useRef(false);
+  const hasNotifiedVeilCoveredRef = useRef(false);
   const onCloseRef = useRef(onClose);
+  const onVeilCoveredRef = useRef(onVeilCovered);
   onCloseRef.current = onClose;
+  onVeilCoveredRef.current = onVeilCovered;
+
+  const notifyVeilCovered = useCallback(() => {
+    if (hasNotifiedVeilCoveredRef.current) return;
+    hasNotifiedVeilCoveredRef.current = true;
+    onVeilCoveredRef.current?.();
+  }, []);
 
   const clearScheduledWork = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -98,14 +118,16 @@ export function KurunIntroOverlay({ isOpen, replayToken, onClose }: KurunIntroOv
   const skipIntro = useCallback(() => {
     clearScheduledWork();
     isClosingRef.current = true;
+    notifyVeilCovered();
     markKurunIntroSeen();
     document.body.classList.remove('kurun-intro-active');
     onCloseRef.current();
-  }, [clearScheduledWork]);
+  }, [clearScheduledWork, notifyVeilCovered]);
 
   useLayoutEffect(() => {
     if (!isOpen) {
       clearScheduledWork();
+      hasNotifiedVeilCoveredRef.current = false;
       document.body.classList.remove('kurun-intro-active');
       setPhase('idle');
       return;
@@ -118,6 +140,7 @@ export function KurunIntroOverlay({ isOpen, replayToken, onClose }: KurunIntroOv
 
     clearScheduledWork();
     isClosingRef.current = false;
+    hasNotifiedVeilCoveredRef.current = false;
     markKurunIntroSeen();
     document.body.classList.add('kurun-intro-active');
 
@@ -126,6 +149,7 @@ export function KurunIntroOverlay({ isOpen, replayToken, onClose }: KurunIntroOv
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
     if (reducedMotion) {
+      notifyVeilCovered();
       [...strokesA, ...strokesB].forEach((path) => {
         path.style.transition = 'none';
         path.style.strokeDasharray = 'none';
@@ -171,6 +195,23 @@ export function KurunIntroOverlay({ isOpen, replayToken, onClose }: KurunIntroOv
       delay += dur + 0.028;
     });
 
+    if (entranceMode === 'bloom') {
+      setPhase('entering');
+      scheduleTimer(notifyVeilCovered, INTRO_ENTER_BLOOM_SWAP_MS);
+      scheduleTimer(() => {
+        setPhase('playing');
+        [...strokesA, ...strokesB].forEach((path) => {
+          path.style.strokeDashoffset = '0';
+        });
+      }, INTRO_ENTER_BLOOM_PLAY_MS);
+      scheduleTimer(startLeaving, INTRO_ENTER_BLOOM_PLAY_MS + INTRO_TOTAL_MS);
+      return () => {
+        clearScheduledWork();
+        document.body.classList.remove('kurun-intro-active');
+      };
+    }
+
+    notifyVeilCovered();
     setPhase('idle');
     rafRef.current = window.requestAnimationFrame(() => {
       rafRef.current = null;
@@ -186,7 +227,7 @@ export function KurunIntroOverlay({ isOpen, replayToken, onClose }: KurunIntroOv
       clearScheduledWork();
       document.body.classList.remove('kurun-intro-active');
     };
-  }, [clearScheduledWork, isOpen, replayToken, scheduleTimer, startLeaving]);
+  }, [clearScheduledWork, entranceMode, isOpen, notifyVeilCovered, replayToken, scheduleTimer, startLeaving]);
 
   useEffect(() => {
     if (isOpen && !wasOpenRef.current) {
@@ -224,20 +265,24 @@ export function KurunIntroOverlay({ isOpen, replayToken, onClose }: KurunIntroOv
   if (!isOpen) return null;
 
   const phaseClass =
-    phase === 'playing'
-      ? 'is-playing'
-      : phase === 'static'
-        ? 'is-static'
-        : phase === 'leaving'
-          ? 'is-leaving'
-          : '';
+    phase === 'entering'
+      ? 'is-entering'
+      : phase === 'playing'
+        ? 'is-playing'
+        : phase === 'static'
+          ? 'is-static'
+          : phase === 'leaving'
+            ? 'is-leaving'
+            : 'is-idle';
+
+  const entranceClass = entranceMode === 'bloom' ? 'entrance-bloom' : '';
 
   return (
     <div
       id="kurun-intro-overlay"
       ref={overlayRef}
       onClick={skipIntro}
-      className={`kurun-intro kurun-paper-grain ${phaseClass}`.trim()}
+      className={`kurun-intro kurun-paper-grain ${entranceClass} ${phaseClass}`.replace(/\s+/g, ' ').trim()}
       role="dialog"
       aria-modal="true"
       aria-label="115万キロのファンノート オープニング演出"

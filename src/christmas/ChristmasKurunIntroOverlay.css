@@ -21,6 +21,8 @@ body.xmas-kurun-intro-active {
 }
 
 .xmas-kurun-intro {
+  --intro-origin-x: 24px;
+  --intro-origin-y: 32px;
   position: fixed;
   inset: 0;
   z-index: 105;
@@ -30,6 +32,28 @@ body.xmas-kurun-intro-active {
   overflow: hidden;
   background: radial-gradient(circle at 50% 42%, #fdfaf2 0%, #f6eddd 62%, #ece0ca 100%);
   transition: opacity .92s ease, visibility .92s ease, transform .96s cubic-bezier(.28,.08,.22,1);
+}
+@media (min-width: 640px) {
+  .xmas-kurun-intro {
+    --intro-origin-x: 46px;
+  }
+}
+@media (min-width: 1024px) {
+  .xmas-kurun-intro {
+    --intro-origin-x: max(54px, calc((100vw - 72rem) / 2 + 54px));
+  }
+}
+.xmas-kurun-intro.entrance-bloom.is-idle {
+  opacity: 0;
+  pointer-events: none;
+}
+.xmas-kurun-intro.is-entering.entrance-bloom {
+  animation: xmasVeilBloomIn .52s cubic-bezier(.22, .68, .26, 1) both;
+}
+.xmas-kurun-intro.is-entering .xmas-kurun-doodle,
+.xmas-kurun-intro.is-entering .xmas-kurun-snow,
+.xmas-kurun-intro.is-entering .xmas-kurun-skip {
+  opacity: 0;
 }
 .xmas-kurun-intro::after {
   content: "";
@@ -55,6 +79,7 @@ body.xmas-kurun-intro-active {
   pointer-events: none;
   overflow: hidden;
   z-index: 0;
+  transition: opacity .38s ease;
 }
 .xmas-snow-speck {
   position: absolute;
@@ -88,7 +113,7 @@ body.xmas-kurun-intro-active {
   font-weight: 600;
   letter-spacing: .04em;
   z-index: 3;
-  transition: color .2s ease, border-color .2s ease;
+  transition: opacity .38s ease, color .2s ease, border-color .2s ease;
 }
 .xmas-kurun-skip:hover {
   color: #8f2d28;
@@ -273,6 +298,7 @@ body.xmas-kurun-intro-active {
   position: absolute;
   pointer-events: none;
   user-select: none;
+  transition: opacity .38s ease;
 }
 .xmas-kurun-snowflake {
   left: clamp(24px, 9.5vw, 148px);
@@ -322,6 +348,19 @@ body.xmas-kurun-intro-active {
 .xmas-kurun-intro.is-static .xmas-kurun-spark { opacity: 1; animation: none; }
 .xmas-kurun-intro.is-static .xmas-kurun-loading span { width: 100%; animation: none; }
 
+@keyframes xmasVeilBloomIn {
+  0% {
+    opacity: 0;
+    clip-path: circle(18px at var(--intro-origin-x) var(--intro-origin-y));
+  }
+  16% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(165vmax at var(--intro-origin-x) var(--intro-origin-y));
+  }
+}
 @keyframes xmasSnowSpeckDrift {
   0% { transform: translate3d(0, -10px, 0); }
   50% { transform: translate3d(14px, 52vh, 0); }
@@ -419,6 +458,7 @@ body.xmas-kurun-intro-active {
 
 @media (prefers-reduced-motion: reduce) {
   .xmas-kurun-snow { display: none; }
+  .xmas-kurun-intro.is-entering.entrance-bloom,
   .xmas-kurun-doodle,
   .xmas-kurun-intro.is-playing .xmas-kurun-art,
   .xmas-kurun-intro.is-playing .xmas-title-seiya,
