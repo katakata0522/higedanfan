@@ -21,6 +21,8 @@ body.kurun-intro-active {
 }
 
 .kurun-intro {
+  --intro-origin-x: 24px;
+  --intro-origin-y: 32px;
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -30,6 +32,27 @@ body.kurun-intro-active {
   overflow: hidden;
   background: radial-gradient(circle at 50% 42%, #fcfaf4 0%, #f9f5eb 64%, #f4ede0 100%);
   transition: opacity 1.05s ease, visibility 1.05s ease, transform 1.10s cubic-bezier(.28,.08,.22,1);
+}
+@media (min-width: 640px) {
+  .kurun-intro {
+    --intro-origin-x: 46px;
+  }
+}
+@media (min-width: 1024px) {
+  .kurun-intro {
+    --intro-origin-x: max(54px, calc((100vw - 72rem) / 2 + 54px));
+  }
+}
+.kurun-intro.entrance-bloom.is-idle {
+  opacity: 0;
+  pointer-events: none;
+}
+.kurun-intro.is-entering.entrance-bloom {
+  animation: kurunVeilBloomIn .52s cubic-bezier(.22, .68, .26, 1) both;
+}
+.kurun-intro.is-entering .kurun-doodle,
+.kurun-intro.is-entering .kurun-skip {
+  opacity: 0;
 }
 .kurun-intro::after {
   content: "";
@@ -62,7 +85,7 @@ body.kurun-intro-active {
   font-size: 12px;
   letter-spacing: .04em;
   z-index: 3;
-  transition: color .2s ease, border-color .2s ease;
+  transition: opacity .38s ease, color .2s ease, border-color .2s ease;
 }
 .kurun-skip:hover {
   color: #C83E2B;
@@ -204,6 +227,7 @@ body.kurun-intro-active {
   position: absolute;
   pointer-events: none;
   user-select: none;
+  transition: opacity .38s ease;
 }
 .kurun-snowflake {
   left: clamp(24px, 10vw, 150px);
@@ -242,6 +266,19 @@ body.kurun-intro-active {
 .kurun-intro.is-static .kurun-spark { opacity: 1; animation: none; }
 .kurun-intro.is-static .kurun-loading span { width: 100%; animation: none; }
 
+@keyframes kurunVeilBloomIn {
+  0% {
+    opacity: 0;
+    clip-path: circle(18px at var(--intro-origin-x) var(--intro-origin-y));
+  }
+  16% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(165vmax at var(--intro-origin-x) var(--intro-origin-y));
+  }
+}
 @keyframes kurunBalloonFloat {
   from { transform: translateY(0) rotate(-2deg); }
   to { transform: translateY(-7px) rotate(2deg); }
@@ -284,6 +321,7 @@ body.kurun-intro-active {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .kurun-intro.is-entering.entrance-bloom,
   .kurun-doodle,
   .kurun-intro.is-playing .kurun-sub,
   .kurun-intro.is-playing .kurun-art,

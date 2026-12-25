@@ -316,3 +316,131 @@ html:has(dialog[open]) main iframe {
     display: none;
   }
 }
+
+/* Secret 1->5 tap tactile feedback on the header mustache emblem */
+.brand-tap-mustache {
+  display: inline-flex;
+  transform-origin: center 55%;
+  will-change: transform, filter;
+}
+
+.brand-tap-tone-xmas.brand-tap-step-2 {
+  animation: brandTapStep2Xmas 0.36s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.brand-tap-tone-xmas.brand-tap-step-3 {
+  animation: brandTapStep3Xmas 0.38s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.brand-tap-tone-xmas.brand-tap-step-4 {
+  animation: brandTapStep4Xmas 0.42s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.brand-tap-tone-xmas.brand-tap-step-5 {
+  animation: brandTapStep5Xmas 0.44s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.brand-tap-tone-home.brand-tap-step-2 {
+  animation: brandTapStep2Home 0.36s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.brand-tap-tone-home.brand-tap-step-3 {
+  animation: brandTapStep3Home 0.38s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.brand-tap-tone-home.brand-tap-step-4 {
+  animation: brandTapStep4Home 0.42s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.brand-tap-tone-home.brand-tap-step-5 {
+  animation: brandTapStep5Home 0.44s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.brand-tap-dots {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.brand-tap-dots.is-visible {
+  opacity: 1;
+}
+
+.brand-tap-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(140, 126, 102, 0.28);
+  transform: scale(0.85);
+  transition:
+    transform 0.26s cubic-bezier(.34, 1.56, .64, 1),
+    background-color 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+.brand-tap-tone-xmas .brand-tap-dot.is-lit {
+  background: #c89f54;
+  box-shadow: 0 0 6px rgba(200, 159, 84, 0.78);
+  transform: scale(1.12);
+}
+
+.brand-tap-tone-home .brand-tap-dot.is-lit {
+  background: #C83E2B;
+  box-shadow: 0 0 6px rgba(200, 62, 43, 0.58);
+  transform: scale(1.12);
+}
+
+.brand-tap-dots.is-complete .brand-tap-dot.is-lit {
+  transform: scale(1.3);
+}
+
+@keyframes brandTapStep2Xmas {
+  0% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 0 rgba(200, 159, 84, 0)); }
+  45% { transform: scale(1.09) rotate(-6deg); filter: drop-shadow(0 0 5px rgba(200, 159, 84, 0.48)); }
+  100% { transform: scale(1.03) rotate(-1deg); filter: drop-shadow(0 0 2px rgba(200, 159, 84, 0.24)); }
+}
+@keyframes brandTapStep3Xmas {
+  0% { transform: scale(1.03) rotate(-1deg); filter: drop-shadow(0 0 2px rgba(200, 159, 84, 0.24)); }
+  45% { transform: scale(1.14) rotate(7deg); filter: drop-shadow(0 0 7px rgba(200, 159, 84, 0.62)); }
+  100% { transform: scale(1.05) rotate(1deg); filter: drop-shadow(0 0 4px rgba(200, 159, 84, 0.36)); }
+}
+@keyframes brandTapStep4Xmas {
+  0% { transform: scale(1.05) rotate(1deg); filter: drop-shadow(0 0 4px rgba(200, 159, 84, 0.36)); }
+  36% { transform: scale(1.19) rotate(-8deg); filter: drop-shadow(0 0 10px rgba(200, 159, 84, 0.78)); }
+  68% { transform: scale(1.08) rotate(4deg); filter: drop-shadow(0 0 8px rgba(200, 159, 84, 0.62)); }
+  100% { transform: scale(1.07) rotate(0); filter: drop-shadow(0 0 6px rgba(200, 159, 84, 0.48)); }
+}
+@keyframes brandTapStep5Xmas {
+  0% { transform: scale(1.07) rotate(0); filter: drop-shadow(0 0 6px rgba(200, 159, 84, 0.48)); }
+  45% { transform: scale(1.26) rotate(0); filter: drop-shadow(0 0 14px rgba(200, 159, 84, 0.92)); }
+  100% { transform: scale(1.12) rotate(0); filter: drop-shadow(0 0 8px rgba(200, 159, 84, 0.62)); }
+}
+
+@keyframes brandTapStep2Home {
+  0% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 0 rgba(200, 62, 43, 0)); }
+  45% { transform: scale(1.09) rotate(-6deg); filter: drop-shadow(0 0 5px rgba(200, 62, 43, 0.38)); }
+  100% { transform: scale(1.03) rotate(-1deg); filter: drop-shadow(0 0 2px rgba(200, 62, 43, 0.18)); }
+}
+@keyframes brandTapStep3Home {
+  0% { transform: scale(1.03) rotate(-1deg); filter: drop-shadow(0 0 2px rgba(200, 62, 43, 0.18)); }
+  45% { transform: scale(1.14) rotate(7deg); filter: drop-shadow(0 0 7px rgba(200, 62, 43, 0.50)); }
+  100% { transform: scale(1.05) rotate(1deg); filter: drop-shadow(0 0 4px rgba(200, 62, 43, 0.28)); }
+}
+@keyframes brandTapStep4Home {
+  0% { transform: scale(1.05) rotate(1deg); filter: drop-shadow(0 0 4px rgba(200, 62, 43, 0.28)); }
+  36% { transform: scale(1.19) rotate(-8deg); filter: drop-shadow(0 0 10px rgba(200, 62, 43, 0.62)); }
+  68% { transform: scale(1.08) rotate(4deg); filter: drop-shadow(0 0 8px rgba(200, 62, 43, 0.48)); }
+  100% { transform: scale(1.07) rotate(0); filter: drop-shadow(0 0 6px rgba(200, 62, 43, 0.38)); }
+}
+@keyframes brandTapStep5Home {
+  0% { transform: scale(1.07) rotate(0); filter: drop-shadow(0 0 6px rgba(200, 62, 43, 0.38)); }
+  45% { transform: scale(1.26) rotate(0); filter: drop-shadow(0 0 14px rgba(200, 62, 43, 0.78)); }
+  100% { transform: scale(1.12) rotate(0); filter: drop-shadow(0 0 8px rgba(200, 62, 43, 0.50)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-tap-mustache {
+    animation: none !important;
+  }
+}

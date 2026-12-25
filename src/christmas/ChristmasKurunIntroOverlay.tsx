@@ -1,22 +1,29 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { IntroEntranceMode } from './christmasMode';
 import './ChristmasKurunIntroOverlay.css';
 
 const XMAS_INTRO_TOTAL_MS = 5400;
 const XMAS_INTRO_LEAVE_MS = 1000;
 const XMAS_INTRO_STATIC_MS = 1100;
+const XMAS_ENTER_BLOOM_SWAP_MS = 430;
+const XMAS_ENTER_BLOOM_PLAY_MS = 540;
 
 interface ChristmasKurunIntroOverlayProps {
   isOpen: boolean;
   replayToken: number;
+  entranceMode?: IntroEntranceMode;
+  onVeilCovered?: () => void;
   onClose: () => void;
 }
 
-type IntroPhase = 'idle' | 'playing' | 'static' | 'leaving';
+type IntroPhase = 'idle' | 'entering' | 'playing' | 'static' | 'leaving';
 
 /** 聖夜のシークレットノート：絵本風クレヨン「ひげくるん」クリスマスオープニング */
 export function ChristmasKurunIntroOverlay({
   isOpen,
   replayToken,
+  entranceMode = 'bloom',
+  onVeilCovered,
   onClose,
 }: ChristmasKurunIntroOverlayProps) {
   const [phase, setPhase] = useState<IntroPhase>('idle');
@@ -27,8 +34,17 @@ export function ChristmasKurunIntroOverlay({
   const timersRef = useRef<Set<number>>(new Set());
   const rafRef = useRef<number | null>(null);
   const isClosingRef = useRef(false);
+  const hasNotifiedVeilCoveredRef = useRef(false);
   const onCloseRef = useRef(onClose);
+  const onVeilCoveredRef = useRef(onVeilCovered);
   onCloseRef.current = onClose;
+  onVeilCoveredRef.current = onVeilCovered;
+
+  const notifyVeilCovered = useCallback(() => {
+    if (hasNotifiedVeilCoveredRef.current) return;
+    hasNotifiedVeilCoveredRef.current = true;
+    onVeilCoveredRef.current?.();
+  }, []);
 
   const clearScheduledWork = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -62,13 +78,15 @@ export function ChristmasKurunIntroOverlay({
   const skipIntro = useCallback(() => {
     clearScheduledWork();
     isClosingRef.current = true;
+    notifyVeilCovered();
     document.body.classList.remove('xmas-kurun-intro-active');
     onCloseRef.current();
-  }, [clearScheduledWork]);
+  }, [clearScheduledWork, notifyVeilCovered]);
 
   useLayoutEffect(() => {
     if (!isOpen) {
       clearScheduledWork();
+      hasNotifiedVeilCoveredRef.current = false;
       document.body.classList.remove('xmas-kurun-intro-active');
       setPhase('idle');
       return;
@@ -76,10 +94,12 @@ export function ChristmasKurunIntroOverlay({
 
     clearScheduledWork();
     isClosingRef.current = false;
+    hasNotifiedVeilCoveredRef.current = false;
     document.body.classList.add('xmas-kurun-intro-active');
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     if (reducedMotion) {
+      notifyVeilCovered();
       setPhase('static');
       scheduleTimer(startLeaving, XMAS_INTRO_STATIC_MS);
       return () => {
@@ -88,6 +108,20 @@ export function ChristmasKurunIntroOverlay({
       };
     }
 
+    if (entranceMode === 'bloom') {
+      setPhase('entering');
+      scheduleTimer(notifyVeilCovered, XMAS_ENTER_BLOOM_SWAP_MS);
+      scheduleTimer(() => {
+        setPhase('playing');
+      }, XMAS_ENTER_BLOOM_PLAY_MS);
+      scheduleTimer(startLeaving, XMAS_ENTER_BLOOM_PLAY_MS + XMAS_INTRO_TOTAL_MS);
+      return () => {
+        clearScheduledWork();
+        document.body.classList.remove('xmas-kurun-intro-active');
+      };
+    }
+
+    notifyVeilCovered();
     setPhase('idle');
     rafRef.current = window.requestAnimationFrame(() => {
       rafRef.current = null;
@@ -100,7 +134,7 @@ export function ChristmasKurunIntroOverlay({
       clearScheduledWork();
       document.body.classList.remove('xmas-kurun-intro-active');
     };
-  }, [clearScheduledWork, isOpen, replayToken, scheduleTimer, startLeaving]);
+  }, [clearScheduledWork, entranceMode, isOpen, notifyVeilCovered, replayToken, scheduleTimer, startLeaving]);
 
   useEffect(() => {
     if (isOpen && !wasOpenRef.current) {
@@ -133,20 +167,24 @@ export function ChristmasKurunIntroOverlay({
   if (!isOpen) return null;
 
   const phaseClass =
-    phase === 'playing'
-      ? 'is-playing'
-      : phase === 'static'
-        ? 'is-static'
-        : phase === 'leaving'
-          ? 'is-leaving'
-          : '';
+    phase === 'entering'
+      ? 'is-entering'
+      : phase === 'playing'
+        ? 'is-playing'
+        : phase === 'static'
+          ? 'is-static'
+          : phase === 'leaving'
+            ? 'is-leaving'
+            : 'is-idle';
+
+  const entranceClass = entranceMode === 'bloom' ? 'entrance-bloom' : '';
 
   return (
     <div
       id="xmas-kurun-intro-overlay"
       ref={overlayRef}
       onClick={skipIntro}
-      className={`xmas-kurun-intro xmas-kurun-paper-grain ${phaseClass}`.trim()}
+      className={`xmas-kurun-intro xmas-kurun-paper-grain ${entranceClass} ${phaseClass}`.replace(/\s+/g, ' ').trim()}
       role="dialog"
       aria-modal="true"
       aria-label="聖夜のシークレットノート オープニング演出"

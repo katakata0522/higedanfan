@@ -2,6 +2,8 @@ export const CHRISTMAS_TAP_TARGET = 5;
 export const CHRISTMAS_TAP_WINDOW_MS = 2600;
 export const CHRISTMAS_MODE_STORAGE_KEY = 'higedan_christmas_mode_v1';
 
+export type IntroEntranceMode = 'instant' | 'bloom';
+
 export interface TapSequenceState {
   readonly count: number;
   readonly lastTapAt: number;

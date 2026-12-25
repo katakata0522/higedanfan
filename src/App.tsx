@@ -20,9 +20,11 @@ import { HomePage } from './components/home/HomePage';
 import { ChristmasSnowOverlay } from './christmas/ChristmasSnowOverlay';
 import {
   advanceTapSequence,
+  CHRISTMAS_TAP_WINDOW_MS,
   INITIAL_TAP_SEQUENCE_STATE,
   readChristmasMode,
   writeChristmasMode,
+  type IntroEntranceMode,
 } from './christmas/christmasMode';
 import { CHRISTMAS_SONG_BY_ID } from './christmas/christmasSongs';
 import { isKurunIntroSeen, markKurunIntroSeen } from './utils/kurunIntroState';
@@ -184,6 +186,14 @@ export default function App() {
     readChristmasMode() || readChristmasViewFromHash(window.location.hash) !== null
   );
   const brandTapRef = React.useRef(INITIAL_TAP_SEQUENCE_STATE);
+  const [brandTapCount, setBrandTapCount] = useState(0);
+  const [brandTapPulseKey, setBrandTapPulseKey] = useState(0);
+  const brandTapResetTimerRef = React.useRef<number | null>(null);
+  const brandTapCompleteTimerRef = React.useRef<number | null>(null);
+  const [introEntranceMode, setIntroEntranceMode] = useState<IntroEntranceMode>('instant');
+  const [christmasIntroEntranceMode, setChristmasIntroEntranceMode] = useState<IntroEntranceMode>('bloom');
+  const pendingChristmasVeilActionRef = React.useRef<(() => void) | null>(null);
+  const pendingNormalVeilActionRef = React.useRef<(() => void) | null>(null);
   const [activityVisit, setActivityVisit] = useState(0);
   const prevTabRef = React.useRef<SiteTab>(activeFeatureTab);
   const pendingFocusTabRef = React.useRef<SiteTab | null>(null);
@@ -202,11 +212,43 @@ export default function App() {
   const [hasOpenedChristmasIntro, setHasOpenedChristmasIntro] = useState(false);
   const [christmasIntroReplayToken, setChristmasIntroReplayToken] = useState(0);
 
+  const clearBrandTapTimers = React.useCallback(() => {
+    if (brandTapResetTimerRef.current !== null) {
+      window.clearTimeout(brandTapResetTimerRef.current);
+      brandTapResetTimerRef.current = null;
+    }
+    if (brandTapCompleteTimerRef.current !== null) {
+      window.clearTimeout(brandTapCompleteTimerRef.current);
+      brandTapCompleteTimerRef.current = null;
+    }
+  }, []);
+
+  const resetBrandTapFeedback = React.useCallback(() => {
+    clearBrandTapTimers();
+    brandTapRef.current = INITIAL_TAP_SEQUENCE_STATE;
+    setBrandTapCount(0);
+  }, [clearBrandTapTimers]);
+
+  useEffect(() => {
+    return () => {
+      clearBrandTapTimers();
+    };
+  }, [clearBrandTapTimers]);
+
   const handleCloseChristmasIntro = React.useCallback(() => {
     setIsChristmasIntroOpen(false);
   }, []);
 
-  const handleReplayChristmasIntro = React.useCallback(() => {
+  const handleChristmasVeilCovered = React.useCallback(() => {
+    resetBrandTapFeedback();
+    const action = pendingChristmasVeilActionRef.current;
+    pendingChristmasVeilActionRef.current = null;
+    action?.();
+  }, [resetBrandTapFeedback]);
+
+  const handleReplayChristmasIntro = React.useCallback((mode: IntroEntranceMode = 'bloom', onCovered?: () => void) => {
+    pendingChristmasVeilActionRef.current = onCovered ?? null;
+    setChristmasIntroEntranceMode(mode);
     setHasOpenedChristmasIntro(true);
     setChristmasIntroReplayToken((n) => n + 1);
     setIsChristmasIntroOpen(true);
@@ -217,7 +259,16 @@ export default function App() {
     setIsIntroOpen(false);
   }, []);
 
-  const handleReplayIntro = React.useCallback(() => {
+  const handleNormalVeilCovered = React.useCallback(() => {
+    resetBrandTapFeedback();
+    const action = pendingNormalVeilActionRef.current;
+    pendingNormalVeilActionRef.current = null;
+    action?.();
+  }, [resetBrandTapFeedback]);
+
+  const handleReplayIntro = React.useCallback((mode: IntroEntranceMode = 'instant', onCovered?: () => void) => {
+    pendingNormalVeilActionRef.current = onCovered ?? null;
+    setIntroEntranceMode(mode);
     setHasOpenedIntro(true);
     setIntroReplayToken((n) => n + 1);
     setIsIntroOpen(true);
@@ -307,6 +358,7 @@ export default function App() {
 
   const handleSelectTab = React.useCallback((tab: SiteTab, eraPreset: EraTag | 'all' = 'all') => {
     clearGuideReturnState();
+    resetBrandTapFeedback();
     setChristmasView(null);
     prevTabRef.current = tab;
     pendingFocusTabRef.current = tab;
@@ -321,7 +373,7 @@ export default function App() {
     }
     if (revisitingActivity) setActivityVisit(visit => visit + 1);
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [activeFeatureTab]);
+  }, [activeFeatureTab, resetBrandTapFeedback]);
 
   const handleOpenChristmas = React.useCallback(() => {
     setIsChristmasMode(true);
@@ -361,25 +413,64 @@ export default function App() {
   }, [showToast]);
 
   const handleBrandTap = React.useCallback(() => {
+    if (isIntroOpen || isChristmasIntroOpen) return;
     if (christmasView?.kind === 'provided' || christmasView?.kind === 'song') {
-      brandTapRef.current = INITIAL_TAP_SEQUENCE_STATE;
+      resetBrandTapFeedback();
       handleOpenChristmas();
       return;
     }
     const result = advanceTapSequence(brandTapRef.current, Date.now());
     brandTapRef.current = result.nextState;
-    if (!result.triggered) return;
-
-    if (christmasView?.kind === 'landing') {
-      handleExitChristmas();
-      handleReplayIntro();
+    if (!result.triggered) {
+      setBrandTapCount(result.nextState.count);
+      setBrandTapPulseKey((k) => k + 1);
+      if (brandTapResetTimerRef.current !== null) {
+        window.clearTimeout(brandTapResetTimerRef.current);
+      }
+      brandTapResetTimerRef.current = window.setTimeout(() => {
+        resetBrandTapFeedback();
+      }, CHRISTMAS_TAP_WINDOW_MS);
+      if (result.nextState.count >= 2) {
+        if (christmasView?.kind === 'landing') {
+          void import('./components/KurunIntroOverlay');
+        } else {
+          void import('./christmas/ChristmasKurunIntroOverlay');
+        }
+      }
       return;
     }
 
-    handleOpenChristmas();
-    handleReplayChristmasIntro();
-    showToast('メリークリスマス！特別ページが開きました。');
-  }, [christmasView, handleExitChristmas, handleOpenChristmas, handleReplayChristmasIntro, handleReplayIntro, showToast]);
+    clearBrandTapTimers();
+    setBrandTapCount(5);
+    setBrandTapPulseKey((k) => k + 1);
+    brandTapCompleteTimerRef.current = window.setTimeout(() => {
+      setBrandTapCount(0);
+      brandTapCompleteTimerRef.current = null;
+    }, 650);
+
+    if (christmasView?.kind === 'landing') {
+      handleReplayIntro('bloom', () => {
+        handleExitChristmas();
+      });
+      return;
+    }
+
+    handleReplayChristmasIntro('bloom', () => {
+      handleOpenChristmas();
+      showToast('メリークリスマス！特別ページが開きました。');
+    });
+  }, [
+    christmasView,
+    clearBrandTapTimers,
+    handleExitChristmas,
+    handleOpenChristmas,
+    handleReplayChristmasIntro,
+    handleReplayIntro,
+    isChristmasIntroOpen,
+    isIntroOpen,
+    resetBrandTapFeedback,
+    showToast,
+  ]);
 
   const handleSelectChristmasSong = React.useCallback((songId: string) => {
     if (!CHRISTMAS_SONG_BY_ID.has(songId)) {
@@ -601,6 +692,8 @@ export default function App() {
             <KurunIntroOverlay
               isOpen={isIntroOpen}
               replayToken={introReplayToken}
+              entranceMode={introEntranceMode}
+              onVeilCovered={handleNormalVeilCovered}
               onClose={handleCloseIntro}
             />
           </React.Suspense>
@@ -612,6 +705,8 @@ export default function App() {
             <ChristmasKurunIntroOverlay
               isOpen={isChristmasIntroOpen}
               replayToken={christmasIntroReplayToken}
+              entranceMode={christmasIntroEntranceMode}
+              onVeilCovered={handleChristmasVeilCovered}
               onClose={handleCloseChristmasIntro}
             />
           </React.Suspense>
@@ -637,7 +732,7 @@ export default function App() {
       <SiteHeader
         activeTab={activeFeatureTab}
         onSelectTab={handleSelectTab}
-        onReplayIntro={handleReplayIntro}
+        onReplayIntro={() => handleReplayIntro('instant')}
         onMenuOpenChange={setIsMenuOpen}
         onOpenMyNote={() => {
           setHasLoadedMyNote(true);
@@ -648,6 +743,9 @@ export default function App() {
         setlistCount={setlist.length}
         isChristmasMode={isChristmasMode || christmasView !== null}
         isChristmasView={christmasView !== null && christmasView.kind !== 'landing'}
+        isChristmasLanding={christmasView?.kind === 'landing'}
+        brandTapCount={brandTapCount}
+        brandTapPulseKey={brandTapPulseKey}
         onBrandTap={handleBrandTap}
       />
 
@@ -680,7 +778,7 @@ export default function App() {
                 <ChristmasLandingPage
                   onOpenProvidedGuide={handleOpenChristmasProvided}
                   onExitChristmas={handleExitChristmas}
-                  onReplayChristmasIntro={handleReplayChristmasIntro}
+                  onReplayChristmasIntro={() => handleReplayChristmasIntro('bloom')}
                 />
               )}
             </React.Suspense>

@@ -127,6 +127,9 @@ interface SiteHeaderProps {
   setlistCount?: number;
   isChristmasMode?: boolean;
   isChristmasView?: boolean;
+  isChristmasLanding?: boolean;
+  brandTapCount?: number;
+  brandTapPulseKey?: number;
   onBrandTap?: () => void;
 }
 
@@ -141,6 +144,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   setlistCount,
   isChristmasMode = false,
   isChristmasView = false,
+  isChristmasLanding = false,
+  brandTapCount = 0,
+  brandTapPulseKey = 0,
   onBrandTap,
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -242,7 +248,29 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           }}
           className="flex items-center gap-1.5 sm:gap-2.5 text-left min-w-0 group no-underline text-inherit"
         >
-          <MustacheMark className="h-5 w-7 sm:h-7 sm:w-11 shrink-0 overflow-visible transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-rotate-3" />
+          <span className="relative inline-flex items-center justify-center shrink-0">
+            <span
+              key={brandTapCount >= 2 ? brandTapPulseKey : 0}
+              className={
+                brandTapCount >= 2
+                  ? `brand-tap-mustache brand-tap-step-${Math.min(5, brandTapCount)} ${isChristmasLanding ? 'brand-tap-tone-home' : 'brand-tap-tone-xmas'}`
+                  : ''
+              }
+            >
+              <MustacheMark className="h-5 w-7 sm:h-7 sm:w-11 shrink-0 overflow-visible transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-rotate-3" />
+            </span>
+            <span
+              aria-hidden="true"
+              className={`brand-tap-dots ${isChristmasLanding ? 'brand-tap-tone-home' : 'brand-tap-tone-xmas'} ${brandTapCount >= 2 ? 'is-visible' : ''} ${brandTapCount >= 5 ? 'is-complete' : ''}`.trim()}
+            >
+              {[2, 3, 4].map((threshold) => (
+                <span
+                  key={threshold}
+                  className={`brand-tap-dot ${brandTapCount >= threshold ? 'is-lit' : ''}`.trim()}
+                />
+              ))}
+            </span>
+          </span>
           <span className="min-w-0 overflow-hidden">
             <span className="block font-note-serif text-xs min-[380px]:text-[13px] sm:text-base font-bold tracking-normal sm:tracking-[.03em] leading-tight text-[#253331] group-hover:text-[#C83E2B] transition-colors min-w-0">
               <span className="whitespace-nowrap">115万キロの</span><wbr /><span className="whitespace-nowrap">ファンノート</span>
