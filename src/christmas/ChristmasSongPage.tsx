@@ -152,7 +152,11 @@ export function ChristmasSongPage({
             <div className="hero-content">
               <h1 id="song-title">{song.title}</h1>
               <p className="recording">
-                収録作品：<span>{song.artist}『{song.album}』</span>
+                収録作品：<span>{(() => {
+                  const m = song.album.match(/^(.*?)([（(][^（）()]+[）)])$/);
+                  if (!m) return `${song.artist}『${song.album}』`;
+                  return <>{song.artist}『{m[1]}<span className="inline-block whitespace-nowrap">{m[2]}』</span></>;
+                })()}</span>
               </p>
 
               <dl className="song-facts">
