@@ -26,7 +26,7 @@ export function ChristmasLandingPage({
         <header className="text-center">
           <h1
             id="christmas-landing-heading"
-            className="font-note-serif text-[23px] sm:text-[34px] font-medium tracking-[.04em] leading-[1.45] text-[#253331]"
+            className="font-note-serif text-[23px] sm:text-[34px] font-medium tracking-[.04em] leading-[1.45] text-[#253331] outline-none"
           >
             聖夜のシークレットノート
           </h1>
@@ -52,7 +52,9 @@ export function ChristmasLandingPage({
               className="flex flex-1 flex-col justify-between text-inherit no-underline focus-visible:outline-none after:absolute after:inset-0 after:z-[1] after:rounded-[4px] after:content-['']"
             >
               <div className="relative z-[2] pointer-events-none">
-                <h2 className="fusen-title">楽曲提供・共作・コラボガイド</h2>
+                <h2 className="fusen-title">
+                  <span className="inline-block whitespace-nowrap">楽曲提供・共作・</span><wbr /><span className="inline-block whitespace-nowrap">コラボガイド</span>
+                </h2>
                 <p className="fusen-desc">
                   他のアーティストへ届けた歌や、山陰時代の共演作を辿るもう一冊のガイド。
                 </p>

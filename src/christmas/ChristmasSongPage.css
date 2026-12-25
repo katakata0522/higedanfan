@@ -173,6 +173,7 @@
   line-height: 1.18;
   overflow-wrap: anywhere;
   text-wrap: balance;
+  outline: none;
 }
 
 .christmas-song-scope .recording {

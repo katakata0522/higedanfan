@@ -64,9 +64,15 @@ export function ChristmasHubPage({
           <div className="max-w-2xl">
             <h1
               id="christmas-hub-heading"
-              className="font-note-serif text-2xl sm:text-3xl font-medium tracking-[.04em] text-[#253331]"
+              className="font-note-serif text-2xl sm:text-3xl font-medium tracking-[.04em] text-[#253331] outline-none"
             >
-              {firstContent.title}
+              {firstContent.title === '楽曲提供・共作・コラボガイド' ? (
+                <>
+                  <span className="inline-block whitespace-nowrap">楽曲提供・共作・</span><wbr /><span className="inline-block whitespace-nowrap">コラボガイド</span>
+                </>
+              ) : (
+                firstContent.title
+              )}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
               {firstContent.description}
