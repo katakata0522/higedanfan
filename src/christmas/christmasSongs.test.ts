@@ -112,7 +112,7 @@ test('vocal range and BPM fields are valid and sourced with HTTPS URLs', () => {
       songsWithRange += 1;
     }
   }
-  assert.equal(songsWithRange, 9, 'expected 9 songs with verified vocal range data');
+  assert.equal(songsWithRange, 10, 'expected 10 songs with vocal range data');
 
   assert.deepEqual(
     formatChristmasCardVocalRange(CHRISTMAS_SONG_BY_ID.get('fake-me-fake-me-out')!),
@@ -130,4 +130,11 @@ test('vocal range and BPM fields are valid and sourced with HTTPS URLs', () => {
     formatChristmasCardVocalRange(CHRISTMAS_SONG_BY_ID.get('melon-soda')!),
     { lowestNote: 'mid2A (A3)', highestChestNote: 'hiD# (D#5)', highestFalsettoNote: '—' },
   );
+  const everyday = CHRISTMAS_SONG_BY_ID.get('everyday')!;
+  assert.deepEqual(
+    formatChristmasCardVocalRange(everyday),
+    { lowestNote: 'mid1A (A2)', highestChestNote: 'hiA (A4)', highestFalsettoNote: 'hihiA (A5)' },
+  );
+  assert.equal(everyday.rangeNote, '地声の音域はDAMの原曲キーでの音域表示をもとにした確認値です。裏声最高音hihiAはフェイク部分で登場します。');
+  assert.equal(everyday.rangeSource?.url, 'https://www.clubdam.com/tips/tips2403_3.html');
 });
